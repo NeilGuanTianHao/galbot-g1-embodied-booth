@@ -8,7 +8,7 @@
 ## 一、核心达成目标
 
 - **端到端无人值守展台闭环**：从机器人视觉识别顾客（上衣颜色 / 佩戴眼镜 / 挥手动作）主动打招呼，到语音问答、玩偶点选（蓝色小牛 / 红色小老虎 / 黄色小鸡，单只手递或双只入篮）、底盘安全退步 30cm 与 ArUco 视觉闭环横移、SAM 3 双臂标定抓取（夹爪+视觉+力控三路校验与自动二次重试）、TensorRT 骨架追踪手递松爪，全流程自动衔接并恢复迎宾。
-- **全栈本地化低延迟语音与推理**：基于 `192.168.31.37` GPU 工作站本地部署 **智元 SenseVoiceSmall / 流式 Paraformer（ASR ~60ms）+ CosyVoice-300M-SFT（流式标准活力男声 + 动态响度均衡）+ vLLM Qwen2.5-14B**，零公网 API 依赖。
+- **全栈本地化低延迟语音与推理**：基于 GPU 工作站全本地部署 **智元 SenseVoiceSmall / 流式 Paraformer（ASR ~60ms）+ CosyVoice-300M-SFT（流式标准活力男声 + 动态响度均衡）+ vLLM Qwen2.5-14B**，零公网 API 依赖。
 - **跨电脑免插拔收音与零硬编码运维**：通过服务器远端 USB 无线麦 HTTP PCM 音频流与内置 WebSocket 三路视频中继（`/ws/v1/g1video`），局域网内任意电脑、平板或投屏大屏打开浏览器即可管控与观看。
 
 ---
@@ -16,58 +16,61 @@
 ## 二、系统总体架构
 
 ```mermaid
-flowchart TB
-    subgraph UI["三大操作与展示平台 (Browser / LAN 任意终端)"]
-        OP["G1 操作台<br/>/operator"]
-        DP["观众展示屏<br/>/display"]
-        SH["全功能脚本总控台<br/>/scripts"]
-        DM["DM0.5 LAB 训练评估平台<br/>:7875 / 策略推理 :7891"]
+flowchart LR
+    subgraph UI["局域网任意浏览器"]
+        OP["G1 操作台 /operator"]
+        DP["观众展示屏 /display"]
+        SH["脚本总控台 /scripts"]
+        DM["DM0.5 LAB :7875"]
     end
 
-    subgraph GPU["GPU 算力与调度工作站 (Ubuntu + RTX PRO 5000 x2)"]
-        WEB["Showcase 调度网关 (:8765)<br/>视频中继 · 迎宾桥接 · 双端脚本引擎"]
-        V8788["小盖语音交互主控 (:8788)<br/>状态机 · 流式播报 · 防回声与降噪"]
-        BRIDGE["智元语音统一网关 (:8013)<br/>SenseVoice · CosyVoice · 远端无线麦流"]
-        VLLM["vLLM Qwen2.5-14B (:8011)<br/>& SAM 3 分割服务 (:8001)"]
-        DMLAB["DM0.5 LAB Docker 容器<br/>& PI0.5 数据工作台 (:7860)"]
+    subgraph GPU["GPU 算力与调度工作站"]
+        WEB["Showcase 网关 :8765<br/>视频中继 · 迎宾 · 脚本调度"]
+        V8788["语音交互主控 :8788<br/>状态机 · 流式播报 · 防回声"]
+        AI["AI 推理集群<br/>SAM3 · 智元语音 · vLLM 14B"]
+        DMLAB["DM0.5 LAB 容器<br/>& 策略推理 :7891"]
     end
 
-    subgraph ROBOT["Galbot G1 机器人本体 (Orin)"]
-        REC["上身迎宾与视觉感知 (:8799)<br/>锁腿高 · 衣服/眼镜识别 · BMS 上报"]
-        CAM["三路相机推流服务 (:18104)<br/>头部 + 左腕 + 右腕"]
-        SKILLS["具身操作与移动技能<br/>ArUco B↔A · SAM3 双臂抓取 · 贝塞尔入篮 · 骨架手递"]
+    subgraph ROBOT["Galbot G1 机器人"]
+        REC["上身迎宾与视觉 :8799<br/>衣服/眼镜识别 · BMS"]
+        CAM["三路相机推流 :18104<br/>头部 · 左腕 · 右腕"]
+        SKILLS["具身操作技能<br/>ArUco · SAM3抓取 · 骨架手递"]
     end
 
     OP & DP & SH <--> WEB
     DM <--> DMLAB
-    WEB <--> V8788
-    V8788 <--> BRIDGE
-    V8788 <--> VLLM
-    WEB -->|SSH 视频隧道| CAM
-    WEB -->|免密 SSH 调度| SKILLS
-    V8788 -->|迎宾动作 & 扬声器| REC
-    SKILLS -->|分割请求| VLLM
+    WEB <--> V8788 <--> AI
+    WEB -->|视频隧道| CAM
+    WEB -->|SSH 调度| SKILLS
+    V8788 -->|迎宾与播报| REC
+    SKILLS -->|分割请求| AI
 ```
 
 ---
 
 ## 三、三大核心操作与展示页面
 
-### 1. G1 操作台（`/operator`）与观众展示屏（`/display`）
+### 1. G1 操作台（`/operator`）
 - **三路高清实时视觉**：头部、左腕、右腕三路视频经 `/ws/v1/g1video` 中继，局域网多屏免隧道同步观看。
-- **右上角集成式迎宾栏**：支持切换 **37 远端无线麦** / 本机麦、实时音量条、**降噪门限滑块（`0.06–0.55`）与红线刻度热更新**、一键启动/停止迎宾。
-- **观众大屏实时联动**：全屏展示「娃娃抓取展台」实时画面、实时对话字幕、抓取阶段进度（含首次失败自动二次重试提示）与机器人真实 BMS 电池电量及充电状态。
+- **右上角集成式迎宾栏**：支持切换 **服务器远端无线麦** / 本机麦、实时音量条、**降噪门限滑块（`0.06–0.55`）与红线刻度热更新**、一键启停迎宾。
 
-### 2. 全功能脚本总控台（`/scripts`）
-- **30 个核心脚本一站式聚合**：按「迎宾与自检 / 全流程抓取与交付 / 姿态移动与夹爪 / 视觉抓取与交付调试 / 语音与迎宾」5 大分类管理，支持实时搜索。
-- **全量健康审计与流式终端**：打开自动扫描全部 Python 语法与脚本文件状态；页内实时流式打印执行日志并支持一键急停。
-- **双平台原生调度**：同一套界面自动适配 Windows `.cmd` 与 Ubuntu Linux 原生命令执行；姿态复位脚本免 `y/n` 按键直跑（保留充电硬件拦截）。
+![G1 操作台实时界面](docs/screenshots/operator.jpg)
 
-### 3. DM0.5 LAB 训练与评估平台（`:7875` / `:7891`）
+### 2. 观众展示屏（`/display`）
+- **全屏沉浸式多屏联动**：展示「娃娃抓取展台」三路实时视角、实时语音对话字幕、AI 决策步骤、抓取阶段进度（含首次失败自动二次重试提示）以及右上角机器人真实 BMS 电池电量与充电状态。
+
+![观众展示屏实时界面](docs/screenshots/display.jpg)
+
+### 3. 全功能脚本总控台（`/scripts`）
+- **30 个核心脚本一站式聚合**：按 5 大分类管理，支持关键词实时搜索、全量 Python 语法与脚本健康自检（绿色胶囊实时反馈）、页内流式日志与一键急停；同一套界面自动兼容 Windows `.cmd` 与 Ubuntu Linux 原生执行，姿态复位脚本免 `y/n` 确认直跑（保留充电状态硬件拦截）。
+
+![全功能脚本总控台界面](docs/screenshots/scripts_hub.jpg)
+
+### 4. DM0.5 LAB 训练与评估平台（`:7875` / 策略推理 `:7891`）
 - **数据与训练闭环**：只读同步 PI0.5 数据台（`:7860`）发布的 30Hz 三视角轨迹，支持人工评分、单卡 LoRA / MultiFlow / 价值优势加权采样、GPU 0/1 占卡预检与断点续训。
 - **策略推理与真机验证**：配套策略推理容器管理（`:7891`）与 30Hz 真机闭环抓取启动器，支持多 Checkpoint 切换与零运动 Dry-Run 验证。
 
-> 完整图文使用说明见 [`docs/`](docs/) 目录；界面截图放置规范见 [`docs/screenshots/README.md`](docs/screenshots/README.md)。
+> 完整图文使用说明见 [`docs/`](docs/) 目录。
 
 ---
 
@@ -77,6 +80,7 @@ flowchart TB
 galbot-g1-embodied-booth/
 ├── README.md                          # 项目主页与快速上手
 ├── PROJECT_DEVELOPMENT_REPORT.md      # 项目开发说明与开发人员工作总结（完整工程复盘）
+├── LICENSE                            # MIT 开源许可
 ├── .env.example                       # 环境变量配置模板
 ├── requirements.txt                   # 统一 Python 依赖
 ├── config/g1_env.cmd.example          # Windows 相对路径统一配置中心模板
@@ -85,7 +89,7 @@ galbot-g1-embodied-booth/
 ├── robot_skills/                      # 机器人端抓取/入篮/骨架手递/移动/迎宾/视频推流/自检脚本
 ├── dm05_lab/                          # DM0.5 LAB 训练评估服务端代码与策略推理启动器
 ├── deploy/                            # Linux 服务器一键运维脚本 & Windows 开箱启动脚本
-└── docs/                              # 三大平台独立使用手册与 37 服务器部署总手册
+└── docs/                              # 三大平台独立使用手册、服务器部署总手册与页面截图
 ```
 
 ---
@@ -95,15 +99,15 @@ galbot-g1-embodied-booth/
 ### 方式 A：Ubuntu GPU 服务器集中部署（推荐，局域网浏览器免安装直连）
 ```bash
 cp .env.example .env
-# 编辑 .env 填入机器人 IP 与服务器 IP，并确保已配置到机器人的免密 SSH
+# 编辑 .env 填入机器人 IP 与 GPU 服务器 IP，并确保已配置到机器人的免密 SSH
 bash deploy/linux/setup_linux_37.sh
 bash deploy/linux/start_all_37.sh
 bash deploy/linux/status_37.sh
 ```
 启动后，局域网任意设备浏览器打开：
-- 操作台：`http://<服务器IP>:8765/operator`
-- 观众展示屏：`http://<服务器IP>:8765/display`
-- 脚本总控台：`http://<服务器IP>:8765/scripts`
+- 操作台：`http://<GPU_SERVER_IP>:8765/operator`
+- 观众展示屏：`http://<GPU_SERVER_IP>:8765/display`
+- 脚本总控台：`http://<GPU_SERVER_IP>:8765/scripts`
 
 ### 方式 B：Windows 控制端部署
 ```cmd
@@ -114,7 +118,7 @@ copy config\g1_env.cmd.example config\g1_env.cmd
 
 详细操作与排障指南请查阅：
 - [项目开发说明与开发人员工作总结](PROJECT_DEVELOPMENT_REPORT.md)
-- [37 服务器部署使用总手册](docs/00_37服务器部署使用总手册.md)
+- [GPU 服务器部署使用总手册](docs/00_37服务器部署使用总手册.md)
 - [平台一：DM05Lab 使用手册](docs/01_DM05Lab_使用手册.md)
 - [平台二：G1 操作台与观众展示屏使用手册](docs/02_G1操作台与观众展示屏_使用手册.md)
 - [平台三：脚本总控台使用手册](docs/03_脚本总控台_使用手册.md)
