@@ -1,0 +1,326 @@
+:root {
+  font-family:
+    "Inter Variable", Arial, "Microsoft YaHei", "Noto Sans SC", "PingFang SC",
+    sans-serif;
+}
+.tv .aux {
+  margin-left: 0.7em;
+  color: var(--dim);
+  font:
+    500 0.86em/1.25 "Microsoft YaHei",
+    "Noto Sans SC",
+    sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.tv .headline .aux {
+  display: block;
+  margin: 0.36em 0 0;
+  font-size: 1em;
+}
+.tv .panelHead h2 {
+  gap: 0.55em;
+  letter-spacing: 0.06em;
+}
+.tv .panelHead .aux,
+.tv label .aux {
+  margin: 0;
+  font-size: 1em;
+}
+.tv .panelHead .aux {
+  font-size: 0.84em;
+}
+.tv .action .aux,
+.mode small {
+  color: inherit;
+}
+.tv .action {
+  padding: 1.85em 2.35em;
+}
+.tv .action label span {
+  margin-left: auto;
+  letter-spacing: 0.02em;
+}
+.tv .action h1 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tv h1.long {
+  font-size: 2.84em;
+  letter-spacing: -0.04em;
+}
+.tv .action p {
+  line-height: 1.3;
+}
+.tv .order {
+  margin-top: 2em;
+}
+.tv .quote {
+  font-size: 1.85em;
+  line-height: 1.4;
+  margin: 0.43em 0;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.tv .quote small {
+  font-size: 0.88em;
+  color: var(--blue);
+  margin-right: 0.3em;
+}
+.tv .milestones .aux {
+  display: block;
+  margin: 0.3em 0 0;
+  font-size: 1em;
+  color: inherit;
+}
+.tv .fulfill {
+  padding-top: 1.6em;
+  margin-bottom: 2.1em;
+}
+.tv .delivery {
+  margin-bottom: 0.68em;
+}
+.tv .delivery .aux {
+  font-size: 0.82em;
+}
+.tv .delivery > small {
+  font-size: 0.78em;
+}
+.tv .counts {
+  font-size: 1.62em;
+}
+.tv .caption .aux {
+  font-size: 1em;
+}
+.tv .mode small {
+  font-size: 0.98em;
+}
+.tv .empty {
+  font-size: 2.1em;
+  text-align: center;
+}
+.tv .panelHead span {
+  max-width: 49%;
+  text-align: right;
+  line-height: 1.26;
+}
+.tv .order label span {
+  letter-spacing: 0;
+}
+.tv .line b,
+.tv .line small {
+  line-height: 1.28;
+}
+.tv .line small {
+  font-size: 1.65em;
+}
+.tv .line {
+  height: 6.2em;
+}
+.tv .fulfill:has(.large-count) .counts {
+  font-size: 1.56em;
+  flex-wrap: wrap;
+}
+.tv .fulfill:has(.large-count) .counts span {
+  white-space: normal;
+}
+.op .languages {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.op label.langPicker {
+  font-size: 13px;
+  white-space: nowrap;
+  flex: auto;
+  display: grid;
+  gap: 6px;
+}
+.op label.langPicker select {
+  margin: 0;
+  padding: 8px 12px;
+  min-width: 138px;
+  font-size: 14px;
+}
+.op header {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.op nav button span {
+  text-align: left;
+}
+.op nav button small {
+  display: block;
+  margin-top: 4px;
+  color: inherit;
+}
+.op .summary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.op .summary > div:last-child {
+  max-width: 36%;
+}
+.op .summary small {
+  line-height: 1.6;
+}
+.op .summary h2 {
+  text-wrap: balance;
+}
+.op .buttons,
+.op h3 {
+  flex-wrap: wrap;
+}
+.op .mode small {
+  color: inherit;
+}
+.op .services code,
+.op .summary small {
+  font-size: 13px;
+}
+.op article .row {
+  flex-wrap: wrap;
+}
+.op article .row label {
+  min-width: 165px;
+}
+.op .row select {
+  min-width: 200px;
+}
+.op .row label select {
+  min-width: 0;
+}
+.op .fileInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  max-width: 1px;
+  height: 1px;
+}
+.op .upload {
+  cursor: pointer;
+  display: inline-block;
+  border: 1px dashed #477099;
+  border-radius: 8px;
+  padding: 14px;
+  color: var(--blue);
+}
+.op label:focus-within .upload {
+  outline: 2px solid var(--blue);
+}
+.op dialog {
+  border-radius: 16px;
+  color: inherit;
+  background: #12243a;
+  border: 1px solid #315477;
+  padding: 26px;
+  max-width: min(540px, 95vw);
+}
+.op dialog::backdrop {
+  background: #030912b0;
+}
+.op .table {
+  max-width: 100%;
+}
+.op table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 850px;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.op td,
+.op th {
+  overflow-wrap: anywhere;
+  padding: 12px 10px;
+  vertical-align: top;
+}
+.op th:first-child {
+  width: 23%;
+}
+.op th:nth-child(2) {
+  width: 22%;
+}
+.op th:nth-child(3) {
+  width: 17%;
+}
+.op th:nth-child(4) {
+  width: 14%;
+}
+.op details code {
+  width: auto;
+  white-space: pre-wrap;
+}
+[data-language="bilingual"] .op .mode {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+[data-language="bilingual"] .op .mode small {
+  flex-basis: 100%;
+  text-align: center;
+}
+[data-language="bilingual"] .op nav button {
+  padding: 10px 12px;
+}
+[data-language="bilingual"] .op .services > div {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+[data-language="bilingual"] .op .services code {
+  font-size: 13px;
+}
+[data-language="bilingual"] .op header h1 {
+  font-size: 26px;
+}
+[data-language="bilingual"] .op .row label {
+  min-width: 212px;
+}
+@media (max-width: 1400px) {
+  [data-language="bilingual"] .op header > div:first-child {
+    width: 100%;
+  }
+  .op .languages {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .op .languages {
+    flex-wrap: wrap;
+  }
+  .op .languages label {
+    white-space: normal;
+  }
+  .op .summary > div:last-child {
+    max-width: 100%;
+  }
+  .op nav {
+    grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
+  }
+}
+.op .table-sub {
+  display: block;
+  color: #b4c6dd;
+  line-height: 1.55;
+}
+.op .table td code {
+  color: #8fabc9;
+  font: 12px/1.6 var(--mono);
+}
+.op table th {
+  font-family: "Inter Variable", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.015em;
+}
+.op .table td,
+.op .table th {
+  word-break: normal;
+}
+:root {
+  --mono: "JetBrains Mono", "Microsoft YaHei", "Noto Sans SC", monospace;
+}

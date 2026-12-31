@@ -1,0 +1,35 @@
+[
+  {
+    "id": "stereo",
+    "name": "Stereo Vision",
+    "enabled": true,
+    "protocol": "",
+    "endpoint": "",
+    "resolution": "",
+    "fps": "",
+    "encoding": "",
+    "status": "NOT_CONFIGURED"
+  },
+  {
+    "id": "left_arm",
+    "name": "Left Arm Camera",
+    "enabled": true,
+    "protocol": "",
+    "endpoint": "",
+    "resolution": "",
+    "fps": "",
+    "encoding": "",
+    "status": "NOT_CONFIGURED"
+  },
+  {
+    "id": "right_arm",
+    "name": "Right Arm Camera",
+    "enabled": true,
+    "protocol": "",
+    "endpoint": "",
+    "resolution": "",
+    "fps": "",
+    "encoding": "",
+    "status": "NOT_CONFIGURED"
+  }
+]

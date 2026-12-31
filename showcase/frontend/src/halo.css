@@ -1,0 +1,141 @@
+.halo2 {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 15% 0%, #10385c, transparent 60%), #051322;
+  color: #edf8ff;
+  padding: 3vw;
+  font:
+    clamp(16px, 1.08vw, 42px)/1.55 Inter,
+    system-ui,
+    sans-serif;
+}
+.halo2 header,
+.halo2 nav {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  flex-wrap: wrap;
+  margin-bottom: 2em;
+}
+.halo2 header {
+  justify-content: space-between;
+  border-bottom: 1px solid #325471;
+  padding-bottom: 1.4em;
+}
+.halo2 header strong {
+  font-size: 1.7em;
+  letter-spacing: -0.04em;
+}
+.halo2 i,
+.halo2 small,
+.halo2 a,
+.halo2 span {
+  color: #65dafa;
+  font-style: normal;
+}
+.halo2 main {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.2fr;
+  gap: 1.2em;
+}
+.halo2 section {
+  padding: 1.6em;
+  border: 1px solid #24476b;
+  background: #0b2036cc;
+  border-radius: 1em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.halo2 h1 {
+  font-size: 2em;
+  line-height: 1.3;
+  margin: 1em 0;
+}
+.halo2 h2 {
+  font-size: 1.4em;
+  margin: 1em 0;
+}
+.halo2 p {
+  color: #bad1e5;
+  margin: 1em 0;
+}
+.halo2 footer,
+.halo2 article {
+  border-top: 1px solid #325471;
+  padding-top: 1em;
+  margin-top: 1.6em;
+  color: #89abc7;
+  font-size: 0.85em;
+}
+.halo2 b {
+  color: #ffbd71;
+}
+.halo2 button,
+.halo2 select,
+.halo2 textarea,
+.haloentry {
+  background: #0b538e;
+  color: white;
+  border: 1px solid #448bc3;
+  padding: 0.65em 0.9em;
+  border-radius: 0.55em;
+  font: inherit;
+  cursor: pointer;
+  margin: 0.25em;
+}
+.halo2 button:disabled {
+  opacity: 0.45;
+}
+.halo2 textarea {
+  width: 100%;
+  height: 7em;
+  background: #081a2e;
+  margin: 1em 0;
+}
+.haloentry {
+  position: fixed;
+  right: 1em;
+  bottom: 1em;
+  z-index: 30;
+  font: 600 14px system-ui;
+  text-decoration: none;
+}
+@media (max-width: 1050px) {
+  .halo2 main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.halo2 section {
+  max-height: 67vh;
+  overflow: auto;
+  scrollbar-color: #2d648b transparent;
+}
+.halo2 details {
+  margin-top: 1.3em;
+}
+.halo2 summary {
+  cursor: pointer;
+  color: #65dafa;
+}
+.halostages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+  font-size: 0.8em;
+  color: #869eb8;
+}
+.halostages div {
+  padding: 0.6em;
+  border-radius: 0.5em;
+  background: #081b31;
+}
+.halostages .lit {
+  color: #6be6ce;
+  background: #093648;
+}
+.halo2 button:hover {
+  background: #096aa9;
+}

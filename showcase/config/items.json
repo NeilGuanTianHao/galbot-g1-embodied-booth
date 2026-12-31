@@ -1,0 +1,29 @@
+[
+  {
+    "item_id": "ITEM_01",
+    "tray_id": "TRAY_01",
+    "name_en": "Toy 01",
+    "name_zh": "玩偶 01",
+    "description": "",
+    "enabled": true,
+    "image": ""
+  },
+  {
+    "item_id": "ITEM_02",
+    "tray_id": "TRAY_02",
+    "name_en": "Toy 02",
+    "name_zh": "玩偶 02",
+    "description": "",
+    "enabled": true,
+    "image": ""
+  },
+  {
+    "item_id": "ITEM_03",
+    "tray_id": "TRAY_03",
+    "name_en": "Toy 03",
+    "name_zh": "玩偶 03",
+    "description": "",
+    "enabled": true,
+    "image": ""
+  }
+]

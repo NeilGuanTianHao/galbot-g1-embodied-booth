@@ -1,0 +1,92 @@
+.g1stream {
+  background: #061322;
+  border: 1px solid #284962;
+  border-radius: 1em;
+  overflow: hidden;
+}
+.g1stream .videobar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.3em 1em;
+  font-size: 0.8em;
+  gap: 0.5em;
+}
+.g1stream .videobar span {
+  margin-right: auto;
+  color: #ffc273;
+  font-variant-numeric: tabular-nums;
+}
+.g1stream .videobar .onair {
+  color: #6cf3c9;
+}
+.g1stream .videobar button {
+  padding: 0.3em 0.8em;
+}
+.g1grid {
+  display: flex;
+  gap: 2px;
+  background: #15334d;
+}
+.g1stream .g1grid button {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  border: none;
+  border-radius: 0;
+  background: #020913;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.g1stream .g1grid button[hidden] {
+  display: none;
+}
+.g1grid canvas {
+  display: block;
+  width: 100%;
+  height: 30vh;
+  object-fit: contain;
+}
+.g1grid button:only-of-type canvas,
+.g1grid:has([hidden]) canvas {
+  height: 55vh;
+  cursor: zoom-out;
+}
+.g1grid span {
+  position: absolute;
+  top: 0.7em;
+  left: 1em;
+  background: #03121fca;
+  padding: 0.3em 0.65em;
+  font-size: 0.78em;
+  border-radius: 0.3em;
+}
+.g1grid em {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  color: #9cb7cf;
+  font-style: normal;
+}
+.g1stream:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: #020913;
+}
+.g1stream:fullscreen .g1grid {
+  flex: 1;
+}
+.g1stream:fullscreen .g1grid canvas {
+  height: calc(100vh - 5em);
+}
+@media (max-width: 850px) {
+  .g1grid {
+    flex-direction: column;
+  }
+  .g1grid canvas {
+    height: 26vh;
+  }
+}

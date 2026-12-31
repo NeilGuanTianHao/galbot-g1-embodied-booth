@@ -1,0 +1,430 @@
+/* Same 1920×1080 logical canvas and camera rectangle as the conversation build. */
+.tv .brain .panelHead > span,
+.tv .conversation .panelHead > span {
+  color: #ffd086;
+}
+.stages {
+  display: grid;
+  grid-template-rows: 5.45em 8.65em 6em 10.8em 6.3em 5.65em;
+}
+.phase {
+  display: grid;
+  grid-template-columns: 18.2em minmax(0, 1fr);
+  align-items: center;
+  padding: 0 1.8em;
+  gap: 1.25em;
+  min-height: 0;
+}
+.phase + .phase {
+  border-top: 1px solid #21344a;
+}
+.phase-name {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  font-weight: 620;
+  color: #a0b7cf;
+  font-size: 1.53em;
+  letter-spacing: 0.025em;
+}
+.phase-name svg {
+  color: #6484a7;
+  width: 1.42em;
+  height: 1.42em;
+}
+.phase-name .aux,
+.phase-name .repeat {
+  display: block;
+  margin: 0.2em 0 0;
+  font-size: 0.94em;
+  font-weight: 450;
+}
+.phase-name .repeat {
+  color: #95d3ff;
+  letter-spacing: 0;
+  margin-top: 0.45em;
+  overflow-wrap: anywhere;
+}
+.phase[data-state="DONE"] .phase-name svg {
+  color: #5ed9bd;
+}
+.phase[aria-current] {
+  background: linear-gradient(90deg, #103659, #102334);
+  box-shadow: inset 0.32em 0 var(--blue);
+}
+.phase[aria-current] .phase-name,
+.phase[aria-current] .phase-name svg {
+  color: var(--blue);
+}
+.phase:is(
+  [data-state="FAILED"],
+  [data-state="PAUSED"],
+  [data-state="CANCELLED"]
+) {
+  background: #301f2d;
+  box-shadow: inset 0.32em 0 var(--warn);
+}
+.phase:is(
+    [data-state="FAILED"],
+    [data-state="PAUSED"],
+    [data-state="CANCELLED"]
+  )
+  .phase-name,
+.phase[data-state="FAILED"] svg {
+  color: var(--warn);
+}
+.phase-content {
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #415f7e transparent;
+  overscroll-behavior: contain;
+  cursor: auto;
+}
+.phase-content > .muted,
+.phase-content > .bad {
+  font-size: 1.68em;
+}
+.phase-content > .muted {
+  color: #849db8;
+}
+.heard,
+.checks {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.56em;
+}
+.heard {
+  font-size: 1.53em;
+  gap: 0.6em;
+}
+.heard strong {
+  font: 500 0.96em var(--mono);
+  color: var(--blue);
+}
+.checks > div {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+}
+.checks .aux {
+  margin: 0;
+  color: #bfcee0;
+  font-size: 0.94em;
+}
+.checks i {
+  color: var(--dim);
+}
+.checks [data-result="MOCK_PASS"] svg {
+  color: var(--green);
+}
+.checks [data-result="FAILED"] svg {
+  color: var(--warn);
+}
+.strategy b,
+.motion-state b {
+  font-size: 1.77em;
+  font-weight: 610;
+}
+.strategy small,
+.motion-state small {
+  display: block;
+  font-size: 1.55em;
+  margin-top: 0.18em;
+  color: #b6c9e2;
+}
+.motion-state b {
+  font-size: 1.56em;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+.tv .brain .order {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.intent-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.56em;
+  color: #c3dbef;
+  font-weight: 550;
+}
+.brain-products {
+  display: flex;
+  gap: 0.7em;
+}
+.tv .brain .line {
+  padding: 0 0.8em;
+  gap: 0.6em;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 4.95em;
+  background: #1a2b40;
+}
+.tv .brain .line b {
+  font-size: 1.65em;
+}
+.tv .brain .line :is(.pic, img) {
+  width: 3.25em;
+  height: 3.25em;
+}
+.tv .brain .line small {
+  font-size: 1.42em;
+}
+.tv .brain .line strong {
+  font-size: 1.64em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  max-width: 48%;
+}
+.tv .brain .line.selected {
+  background: #17416a;
+}
+.tv .brain .brain-products:has(.line:nth-child(3)) :is(.pic, img) {
+  display: none;
+}
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.32em 0.5em;
+  line-height: 1.18;
+  padding: 0.25em 0;
+  outline-offset: -2px;
+}
+.route > div {
+  font-size: 1.47em;
+  color: #dfebfa;
+  display: grid;
+  grid-template-columns: 1.45em auto;
+  align-items: center;
+  letter-spacing: -0.015em;
+}
+.route i {
+  font: 500 1em var(--mono);
+  color: var(--blue);
+  grid-row: 1 / span 2;
+}
+.route .aux {
+  display: block;
+  margin: 0;
+  font-size: 0.97em;
+  letter-spacing: 0;
+  line-height: 1.14;
+}
+.route .final-step,
+.route > div:last-child:nth-child(3) {
+  grid-column: 1/-1;
+  display: flex;
+}
+.route > div:last-child i {
+  min-width: 1.45em;
+}
+.route > div:last-child .aux {
+  margin-left: 0.7em;
+}
+.route .final-step {
+  border-top: 1px dashed #37506a;
+  padding-top: 0.29em;
+  color: #92d6ff;
+}
+.tv .journey {
+  display: grid;
+  grid-template-rows: 17.8em 4.55em;
+  align-self: start;
+  height: 23.8em;
+  padding-top: 1.45em;
+}
+.tv .execution {
+  display: grid;
+  grid-template-columns: 1.11fr 1fr;
+}
+.tv .execution .action {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 1.75em 2.2em;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tv .execution .action h1 {
+  font-size: 2.94em;
+  letter-spacing: -0.033em;
+  margin: 0.34em 0 0.1em;
+}
+.tv .execution .action h1.long {
+  font-size: 2.72em;
+}
+.tv .execution .action p {
+  font-size: 1.83em;
+}
+.tv .execution .action label {
+  font-size: 1.74em;
+  letter-spacing: 0.06em;
+}
+.tv .execution .action label span {
+  font: 500 0.86em var(--mono);
+  color: #ffd086;
+}
+.step-info {
+  display: flex;
+  gap: 0.84em;
+  align-items: center;
+  margin-top: 0.75em;
+  color: #c9ddf3;
+  font-size: 1.56em;
+}
+.step-info strong {
+  color: var(--blue);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.step-info span,
+.step-info bdi,
+.units b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv .execution .fulfill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0 2em;
+  border: 0;
+}
+.tv .execution .delivery {
+  font-size: 1.71em;
+  margin: 0 0 0.47em;
+}
+.tv .execution .delivery small {
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+.tv .execution .fulfill label {
+  font-size: 1.57em;
+  letter-spacing: 0.045em;
+}
+.tv .execution .track {
+  margin: 0.48em 0;
+  height: 0.68em;
+}
+.tv .execution .counts {
+  font-size: 1.5em;
+  letter-spacing: 0;
+}
+.tv .execution .milestones,
+.units {
+  display: flex;
+  margin: 0.7em 0 0;
+  gap: 0.6em;
+}
+.tv .execution .milestones {
+  font-size: 1.41em;
+  margin: 0.58em 0 0;
+}
+.tv .execution .milestones span {
+  padding-top: 0.36em;
+}
+.tv .execution .milestones .aux {
+  margin: 0.1em 0 0;
+}
+.units > div {
+  flex: 1;
+  min-width: 0;
+  background: #1a293e;
+  border-radius: 0.6em;
+  padding: 0.37em 0.75em;
+}
+.units b,
+.units small {
+  display: block;
+  font-size: 1.44em;
+  font-weight: 500;
+}
+.units small {
+  font-size: 1.37em;
+  line-height: 1.35;
+}
+.units .current {
+  box-shadow: inset 0.23em 0 var(--blue);
+  background: #123457;
+}
+.units [data-state="IN_BASKET"] small {
+  color: var(--green);
+}
+.units [data-state="FAILED"] small {
+  color: var(--warn);
+}
+.tv .journey footer.system-bar {
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 1em;
+  letter-spacing: 0;
+}
+.tv .journey footer.system-bar > div {
+  font: 500 1.42em var(--mono);
+  color: #a3b9d2;
+  gap: 0.6em;
+  white-space: nowrap;
+  flex: initial;
+}
+.tv .journey footer.system-bar svg {
+  color: var(--blue);
+  width: 1.3em;
+  height: 1.3em;
+}
+.tv .message-meta {
+  font-size: 1.42em;
+  gap: 0.63em;
+}
+.tv .message-meta .channel-phase {
+  color: #89d8ff;
+}
+.tv [data-status="FAILED"] .channel-phase {
+  color: var(--warn);
+}
+.tv [data-status="FAILED"] .bubble {
+  border-color: var(--warn);
+}
+.tv .utterance + .utterance {
+  margin-top: 1em;
+}
+.heard .aux {
+  display: block;
+  margin: 0;
+  font-size: 0.95em;
+}
+.heard strong {
+  white-space: nowrap;
+  padding: 0.28em 0.65em;
+  background: #123151;
+  border-radius: 0.35em;
+}
+.motion-state small {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.41em;
+  letter-spacing: -0.02em;
+}
+.motion-state b {
+  font-size: 1.49em;
+}
+.motion-state b .aux {
+  font-size: 0.96em;
+  margin-left: 0.45em;
+}
+.tv .execution .action h1.long {
+  font-size: 2.71em;
+}

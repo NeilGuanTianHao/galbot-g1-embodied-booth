@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>娃娃抓取展台 · 脚本总控台</title>
+  <style>
+    :root {
+      --bg: #08101c;
+      --panel: #0f1b2d;
+      --card: #132238;
+      --border: #233a57;
+      --text: #e6f0fc;
+      --dim: #8ea5c2;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8, 16, 28, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+    .title-wrap small { color: var(--blue); font-size: 12px; letter-spacing: 0.08em; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--dim);
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+    .pill.bad { border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1a2e49;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover:enabled, a.btn:hover { border-color: var(--blue); background: #214066; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.primary { background: linear-gradient(135deg, #1675cf, #0ea5e9); border-color: #38bdf8; color: #fff; }
+    button.danger { background: linear-gradient(135deg, #dc2626, #ef4444); border-color: #f87171; color: #fff; }
+    .toolbar {
+      max-width: 1440px;
+      width: 100%;
+      margin: 18px auto 0;
+      padding: 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 7px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); color: var(--dim); font-size: 13px; }
+    .tab.active { background: #173a60; border-color: var(--blue); color: #fff; }
+    .search {
+      margin-left: auto;
+      min-width: 240px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+    }
+    main {
+      max-width: 1440px;
+      width: 100%;
+      margin: 16px auto 260px;
+      padding: 0 28px;
+    }
+    .cat-section { margin-bottom: 24px; }
+    .cat-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--blue);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card:hover { border-color: #3c6596; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-name { font-size: 15px; font-weight: 620; color: #f3f8ff; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); }
+    .badge.miss { color: var(--red); border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.1); }
+    .card-desc { font-size: 12.5px; color: var(--dim); line-height: 1.5; flex: 1; }
+    .card-meta { font-family: Consolas, monospace; font-size: 11px; color: #6e86a6; word-break: break-all; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .console-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 230px;
+      background: #060c15;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .console-bar {
+      padding: 8px 20px;
+      background: #0d1828;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .console-log {
+      flex: 1;
+      margin: 0;
+      padding: 10px 20px;
+      overflow: auto;
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #c8dcf5;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <small>娃娃抓取展台 · SCRIPT CONSOLE</small>
+      <h1>娃娃抓取展台</h1>
+    </div>
+    <div class="top-actions">
+      <span id="auditPill" class="pill">检测中...</span>
+      <button id="btnAudit" onclick="loadAudit()">🔄 全面检测脚本</button>
+      <a class="btn" id="linkOperator" href="/operator" target="_blank">🎛️ 操作台</a>
+      <a class="btn" id="linkDisplay" href="/display" target="_blank">📺 观众展示屏</a>
+      <a class="btn" href="http://127.0.0.1:7875/" target="_blank">🧪 DM0.5 LAB</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div id="tabs" class="tabs"></div>
+    <input id="searchInput" class="search" type="text" placeholder="搜索脚本名称、文件名或功能..." oninput="render()" />
+  </div>
+
+  <main id="content"></main>
+
+  <section class="console-drawer">
+    <div class="console-bar">
+      <span id="jobStatus">📟 实时执行日志：就绪（点击任意卡片「一键执行」即可调用对应脚本）</span>
+      <div style="display:flex;gap:8px;">
+        <button id="btnStop" class="danger" disabled onclick="stopCurrentJob()">⏹️ 停止当前任务</button>
+        <button onclick="document.getElementById('consoleLog').textContent=''">清空日志</button>
+      </div>
+    </div>
+    <pre id="consoleLog" class="console-log"></pre>
+  </section>
+
+  <script>
+    const API_BASE = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? ''
+      : 'http://127.0.0.1:8765';
+    if (API_BASE) {
+      document.getElementById('linkOperator').href = API_BASE + '/operator';
+      document.getElementById('linkDisplay').href = API_BASE + '/display';
+    }
+
+    let auditData = null;
+    let selectedCat = '全部';
+    let activeJobId = null;
+    let pollTimer = null;
+
+    async function loadAudit() {
+      const pill = document.getElementById('auditPill');
+      pill.className = 'pill';
+      pill.textContent = '⏳ 正在检测所有脚本语法与文件...';
+      try {
+        const res = await fetch(API_BASE + '/api/v1/scripts/audit');
+        const data = await res.json();
+        auditData = data;
+        const okAll = data.py_errors.length === 0 && data.cmd_missing === 0;
+        pill.className = 'pill ' + (okAll ? 'ok' : 'bad');
+        pill.textContent = okAll
+          ? `✅ 检测通过：${data.py_total} 个 Python 零错误 · ${data.cmd_total} 个脚本就绪`
+          : `⚠️ 异常：Python错误 ${data.py_errors.length} · 缺失脚本 ${data.cmd_missing}`;
+        renderTabs();
+        render();
+      } catch (err) {
+        pill.className = 'pill bad';
+        pill.textContent = '❌ 未连接本机 :8765 服务（请先运行根目录 03_启动_脚本总控台.cmd）';
+      }
+    }
+
+    function renderTabs() {
+      const cats = ['全部', ...Array.from(new Set((auditData?.items || []).map(x => x.cat)))];
+      const box = document.getElementById('tabs');
+      box.innerHTML = cats.map(c =>
+        `<button class="tab ${c === selectedCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCat(c) {
+      selectedCat = c;
+      renderTabs();
+      render();
+    }
+
+    function render() {
+      const box = document.getElementById('content');
+      if (!auditData) return;
+      const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = auditData.items.filter(item => {
+        if (selectedCat !== '全部' && item.cat !== selectedCat) return false;
+        if (!kw) return true;
+        return (item.name + ' ' + item.file + ' ' + item.desc + ' ' + item.cat).toLowerCase().includes(kw);
+      });
+      const groups = new Map();
+      for (const it of filtered) {
+        if (!groups.has(it.cat)) groups.set(it.cat, []);
+        groups.get(it.cat).push(it);
+      }
+      let html = '';
+      for (const [cat, items] of groups.entries()) {
+        html += `<div class="cat-section"><h2 class="cat-title">▸ ${cat}（${items.length}）</h2><div class="grid">`;
+        for (const it of items) {
+          html += `
+            <div class="card">
+              <div class="card-head">
+                <div class="card-name">${it.name}</div>
+                <span class="badge ${it.exists ? 'ok' : 'miss'}">${it.exists ? '已就绪' : '缺失'}</span>
+              </div>
+              <div class="card-desc">${it.desc}</div>
+              <div class="card-meta">${it.file} · 更新 ${it.mtime}</div>
+              <div class="card-foot">
+                <span style="font-size:11px;color:#7d95b5;">${it.terminal ? '独立终端窗口' : '页内实时日志'}</span>
+                <button class="primary" ${it.exists ? '' : 'disabled'} onclick="runScript('${it.id}')">▶ 一键执行</button>
+              </div>
+            </div>`;
+        }
+        html += '</div></div>';
+      }
+      box.innerHTML = html || '<p style="color:#8ea5c2;">没有匹配的脚本。</p>';
+    }
+
+    async function runScript(scriptId) {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      const logEl = document.getElementById('consoleLog');
+      const stEl = document.getElementById('jobStatus');
+      stEl.textContent = '⏳ 正在启动脚本...';
+      try {
+        const res = await fetch(API_BASE + '/api/v1/scripts/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ script_id: scriptId }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          stEl.textContent = '❌ 启动失败：' + (data.detail || res.status);
+          return;
+        }
+        activeJobId = data.job_id;
+        logEl.textContent = (data.lines || []).join('\n');
+        logEl.scrollTop = logEl.scrollHeight;
+        if (data.done) {
+          stEl.textContent = `✅ 已触发：${data.name}`;
+          document.getElementById('btnStop').disabled = true;
+          return;
+        }
+        document.getElementById('btnStop').disabled = false;
+        stEl.textContent = `🚀 运行中：${data.name} (job=${activeJobId})`;
+        pollTimer = setInterval(async () => {
+          try {
+            const jr = await fetch(API_BASE + '/api/v1/scripts/job/' + activeJobId);
+            const jd = await jr.json();
+            if (!jd.ok) return;
+            logEl.textContent = (jd.lines || []).join('\n');
+            logEl.scrollTop = logEl.scrollHeight;
+            if (jd.done) {
+              clearInterval(pollTimer);
+              pollTimer = null;
+              document.getElementById('btnStop').disabled = true;
+              stEl.textContent = jd.returncode === 0
+                ? `✅ 执行完成：${jd.name}（耗时 ${jd.elapsed}s）`
+                : `⚠️ 执行结束：${jd.name}（exit=${jd.returncode}，耗时 ${jd.elapsed}s）`;
+            } else {
+              stEl.textContent = `🚀 运行中：${jd.name}（已耗时 ${jd.elapsed}s）`;
+            }
+          } catch {}
+        }, 600);
+      } catch (err) {
+        stEl.textContent = '❌ 请求失败：' + err.message;
+      }
+    }
+
+    async function stopCurrentJob() {
+      if (!activeJobId) return;
+      await fetch(API_BASE + '/api/v1/scripts/stop/' + activeJobId, { method: 'POST' }).catch(() => {});
+      document.getElementById('btnStop').disabled = true;
+    }
+
+    loadAudit();
+  </script>
+</body>
+</html>

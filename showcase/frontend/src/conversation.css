@@ -1,0 +1,272 @@
+/* Keep V1.1's camera and five-stage flow in the original grid cells. */
+.tv .canvas {
+  grid-template-columns: minmax(0, 1.825fr) minmax(0, 1fr);
+  column-gap: 2.6em;
+}
+.tv header {
+  grid-column: 1/-1;
+}
+.tv .panels,
+.tv .lower {
+  display: contents;
+}
+.tv .vision {
+  grid-column: 1;
+  grid-row: 2;
+}
+.tv .journey {
+  grid-column: 1;
+  grid-row: 3 / span 2;
+}
+.tv .mission,
+.tv .conversation {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+}
+.tv .mission {
+  height: 48.5em;
+  align-self: start;
+}
+.tv .conversation {
+  height: 42em;
+  align-self: end;
+}
+.tv .mission .panelHead,
+.tv .conversation .panelHead {
+  min-height: 5.3em;
+  padding: 0 2.25em;
+}
+.tv .mission .panelHead h2,
+.tv .conversation h2 {
+  font-size: 1.85em;
+}
+.tv .mission .action {
+  margin: 1.3em 2em 0;
+  padding: 1.25em 1.85em;
+}
+.tv .mission .action h1 {
+  font-size: 3.15em;
+  margin: 0.18em 0 0.12em;
+}
+.tv .mission .action h1.compact {
+  font-size: 2.94em;
+}
+.tv .mission .action h1.long {
+  font-size: 2.81em;
+}
+.tv .mission .action p {
+  font-size: 1.85em;
+}
+.tv .mission .order {
+  margin: 1.55em 2.2em 0;
+}
+.tv .mission .empty {
+  flex-direction: row;
+  height: 75%;
+  font-size: 1.94em;
+}
+.tv .mission .empty svg {
+  width: 1.7em;
+  height: 1.7em;
+}
+.tv .mission .quote {
+  font-size: 1.6em;
+  -webkit-line-clamp: 1;
+  margin: 0.2em 0;
+}
+.tv .products {
+  display: flex;
+  gap: 1em;
+  margin-top: 1em;
+}
+.tv .products .line {
+  margin: 0;
+  gap: 1em;
+  min-width: 0;
+  flex: 1;
+  padding: 0 1.2em;
+  background: #16263a;
+  height: 6.4em;
+}
+.tv .products .line.selected {
+  background: #1a3b5e;
+}
+.tv .products .line b {
+  font-size: 1.92em;
+}
+.tv .products .line small {
+  font-size: 1.55em;
+}
+.tv .products .line strong {
+  font-size: 1.9em;
+}
+.tv .products:has(.line:nth-child(2)) .line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.45em;
+  height: 9em;
+  padding: 0.55em 1em;
+}
+.tv .products:has(.line:nth-child(2)) .line > div {
+  grid-column: 1/3;
+  grid-row: 2;
+}
+.tv .products:has(.line:nth-child(2)) .line strong {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv .products:has(.line:nth-child(2)) :is(img, .pic) {
+  width: 3.2em;
+  height: 3.2em;
+}
+.tv .products:has(.line:nth-child(2)) .line b {
+  font-size: 1.75em;
+}
+.tv .products:has(.line:nth-child(2)) .line small {
+  font-size: 1.47em;
+}
+.tv .mission .milestones {
+  margin: 0 1.48em 0.75em;
+  font-size: 1.49em;
+}
+.tv .mission .milestones span {
+  padding-top: 0.4em;
+}
+.tv .mission .fulfill {
+  margin: 0 2.2em 1.35em;
+  padding-top: 1.2em;
+}
+.tv .mission .delivery {
+  margin-bottom: 0.36em;
+  font-size: 1.94em;
+}
+.tv .mission .track {
+  margin: 0.6em 0;
+  height: 0.7em;
+}
+.tv .conversation .panelHead > span,
+.tv .message-meta small {
+  color: #ffd086;
+}
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3c5877 transparent;
+  padding: 1.05em 2em;
+  cursor: auto;
+  outline-offset: -3px;
+}
+.chat-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2em;
+  color: var(--dim);
+}
+.chat-empty svg {
+  width: 4.8em;
+  height: 4.8em;
+  color: #5b87ae;
+}
+.chat-empty b {
+  font-size: 2em;
+  letter-spacing: 0.065em;
+  font-weight: 550;
+}
+.chat-empty small {
+  font-size: 1.85em;
+}
+.utterance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.46em;
+  min-width: 0;
+}
+.utterance + .utterance {
+  margin-top: 1.15em;
+}
+.utterance.user {
+  align-items: flex-end;
+}
+.tv .message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.74em;
+  font-size: 1.44em;
+  color: var(--dim);
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+.tv .message-meta strong {
+  font-weight: 620;
+  color: #c9e3ff;
+  letter-spacing: 0.03em;
+}
+.tv .user .message-meta strong {
+  color: #79caff;
+}
+.tv .message-meta time,
+.tv .message-meta small {
+  font: 500 0.96em var(--mono);
+}
+.bubble {
+  font-size: 2em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-width: 91%;
+  color: white;
+  background: #21344d;
+  border: 1px solid #334e6b;
+  border-radius: 0.16em 0.72em 0.72em 0.72em;
+  padding: 0.4em 0.76em;
+}
+.user .bubble {
+  background: #1067bd;
+  border-color: #2681dc;
+  border-radius: 0.72em 0.16em 0.72em 0.72em;
+}
+.bubble em {
+  font-style: normal;
+  font-size: 0.82em;
+  color: #cce9ff;
+  margin-right: 0.7em;
+}
+.utterance[data-status="PARTIAL"] .bubble {
+  background: #123e6a;
+  border-style: dashed;
+}
+.utterance[data-status="SPEAKING"] .bubble {
+  border-color: var(--blue);
+}
+.voice-state {
+  border-top: 1px solid var(--border);
+  height: 2.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.62em;
+  font-weight: 580;
+  letter-spacing: 0.055em;
+  color: var(--blue);
+  padding: 0 1.4em;
+  background: #0d1725;
+}
+.voice-state[data-state="IDLE"] {
+  color: var(--dim);
+}
+.voice-state[data-state="ERROR"],
+.voice-state[data-state="RECONNECTING"] {
+  color: var(--warn);
+}

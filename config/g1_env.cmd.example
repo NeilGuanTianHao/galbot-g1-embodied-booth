@@ -1,0 +1,46 @@
+@echo off
+REM ====================================================================
+REM  Galbot G1 统一环境配置中心（支持解压至任意路径，全局共用）
+REM  换机 / 换网段 / 换机器人 IP 时，仅需修改此文件即可全局生效！
+REM ====================================================================
+
+if not defined G1_BUNDLE_ROOT (
+  for %%I in ("%~dp0..") do set "G1_BUNDLE_ROOT=%%~fI"
+)
+
+REM --- 1. 核心主机 IP 与账号 ---
+if not defined G1_ROBOT_IP set "G1_ROBOT_IP=192.168.31.167"
+if not defined G1_ROBOT_USER set "G1_ROBOT_USER=galbot"
+if not defined G1_ROBOT_HOST set "G1_ROBOT_HOST=%G1_ROBOT_USER%@%G1_ROBOT_IP%"
+
+if not defined G1_GPU_IP set "G1_GPU_IP=192.168.31.37"
+if not defined G1_GPU_USER set "G1_GPU_USER=root"
+if not defined G1_GPU_HOST set "G1_GPU_HOST=%G1_GPU_USER%@%G1_GPU_IP%"
+
+REM --- 2. 服务端口配置 ---
+if not defined G1_SHOWCASE_PORT set "G1_SHOWCASE_PORT=8765"
+if not defined G1_VOICE_PORT set "G1_VOICE_PORT=8788"
+if not defined G1_VIDEO_PORT set "G1_VIDEO_PORT=18104"
+if not defined G1_DM05_LOCAL_PORT set "G1_DM05_LOCAL_PORT=7875"
+if not defined G1_PI05_LOCAL_PORT set "G1_PI05_LOCAL_PORT=7860"
+if not defined G1_DM05_POLICY_PORT set "G1_DM05_POLICY_PORT=7891"
+
+REM --- 3. 相对路径自动解析（严禁硬编码盘符） ---
+set "G1_SHOWCASE_DIR=%G1_BUNDLE_ROOT%\showcase"
+set "G1_VOICE_DIR=%G1_BUNDLE_ROOT%\voice"
+set "G1_SCRIPTS_DIR=%G1_BUNDLE_ROOT%\scripts"
+set "G1_DM05_DIR=%G1_BUNDLE_ROOT%\dm05_lab"
+set "G1_VENV_DIR=%G1_BUNDLE_ROOT%\.venv"
+set "G1_PY=%G1_VENV_DIR%\Scripts\python.exe"
+set "VOICE_SCRIPT_PATH=%G1_VOICE_DIR%\pc_mic_robot_speaker.py"
+
+REM --- 4. 语音与展示屏联动环境变量 ---
+set "XIAOGAI_ROBOT_HOST=%G1_ROBOT_HOST%"
+set "XIAOGAI_ROBOT_IP=%G1_ROBOT_IP%"
+set "XIAOGAI_QWEN_URL=http://%G1_GPU_IP%:8011"
+set "XIAOGAI_ASR_URL=http://%G1_GPU_IP%:8013"
+set "XIAOGAI_TTS_URL=http://%G1_GPU_IP%:8013"
+set "AGIBOT_VOICE_BRIDGE_URL=http://%G1_GPU_IP%:8013"
+set "HALO_BASE=http://127.0.0.1:%G1_SHOWCASE_PORT%"
+set "VOICE_BACKEND_URL=http://127.0.0.1:%G1_VOICE_PORT%"
+set "PYTHONUTF8=1"
