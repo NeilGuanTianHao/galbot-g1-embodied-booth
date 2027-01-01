@@ -40,13 +40,14 @@ flowchart LR
         DP["观众展示屏 /display"]
         SH["脚本总控台 /scripts"]
         DM["DM0.5 LAB :7875"]
+        PI["PI0.5 LAB :7860"]
     end
 
     subgraph GPU["GPU 算力与调度工作站"]
         WEB["Showcase 网关 :8765<br/>视频中继 · 迎宾 · 脚本调度"]
         V8788["语音交互主控 :8788<br/>状态机 · 流式播报 · 防回声"]
         AI["AI 推理集群<br/>SAM3 · 智元语音 · vLLM 14B"]
-        DMLAB["DM0.5 LAB 容器<br/>& 策略推理 :7891"]
+        DMLAB["DM0.5 / PI0.5 LAB<br/>数据工作台 · 训练 · 策略推理"]
     end
 
     subgraph ROBOT["Galbot G1 机器人"]
@@ -56,7 +57,7 @@ flowchart LR
     end
 
     OP & DP & SH <--> WEB
-    DM <--> DMLAB
+    DM & PI <--> DMLAB
     WEB <--> V8788 <--> AI
     WEB -->|视频隧道| CAM
     WEB -->|SSH 调度| SKILLS
@@ -66,7 +67,7 @@ flowchart LR
 
 ---
 
-## 四、三大核心操作与展示页面
+## 四、核心操作、展示与训练评估平台
 
 ### 1. G1 操作台（`/operator`）
 - **三路高清实时视觉**：头部、左腕、右腕三路视频经 `/ws/v1/g1video` 中继，局域网多屏免隧道同步观看。
@@ -90,7 +91,16 @@ flowchart LR
 
 ![DM0.5 LAB 训练与评估平台](docs/screenshots/dm05_lab.jpg)
 
-> 完整图文使用说明见 [`docs/`](docs/) 目录。
+### 5. PI0.5 LAB V1.1 数据与训练平台（`:7860`）
+- **EBP 示教数据工作台（Data Studio）**：自动接入并质检 G1 LeRobot v3.0 / MCAP 三视角 30Hz 轨迹，支持三路视频同步逐帧回放、有效片段裁剪、自然语言指令改写、**Body Mask（状态与动作/Loss 分离监督）**、多人 RBAC 权限审核与训练集/验证集规范发布。
+- **π0.5 离线训练与交付闭环**：支持单卡 / 双卡 FSDP、LoRA 与 Full Fine-tuning、AutoConfig 自动显存与参数规划、Checkpoint 断点续训、50 帧窗口离线 MAE 对比评估与标准模型交付包导出。
+- 📘 完整图文手册：[`PI0.5 LAB V1.1 产品使用手册 (PDF)`](docs/manuals/PI0.5_LAB_V1.1_产品使用手册.pdf) ｜ 平台源码与 27 份技术文档见 [`pi05_lab/`](pi05_lab/)。
+
+![PI0.5 LAB 训练总览](docs/screenshots/pi05_lab/overview.png)
+
+![PI0.5 LAB 训练中心](docs/screenshots/pi05_lab/center.png)
+
+> 完整图文使用说明、系统架构文档与模型评测记录见 [`docs/`](docs/) 目录。
 
 ---
 
@@ -104,12 +114,13 @@ galbot-g1-embodied-booth/
 ├── .env.example                       # 环境变量配置模板
 ├── requirements.txt                   # 统一 Python 依赖
 ├── config/g1_env.cmd.example          # Windows 相对路径统一配置中心模板
-├── showcase/                          # 操作台、观众展示屏与脚本总控台（FastAPI + React/TS）
-├── voice/                             # 小盖语音主控(:8788)、状态机与智元语音统一网关(:8013)
-├── robot_skills/                      # 机器人端抓取/入篮/骨架手递/移动/迎宾/视频推流/自检脚本
+├── showcase/                          # 操作台、观众展示屏、脚本总控台与 HALO 推理桥接
+├── voice/                             # 小盖语音主控(:8788)、智元语音网关(:8013)与 VLM/Agent 原型
+├── robot_skills/                      # 抓取/入篮/骨架手递/移动/迎宾/视频推流/自检/AprilTag 参考实现
+├── pi05_lab/                          # PI0.5 LAB V1.1 完整源码（数据工作台/训练/评估/G1 URDF/测试/文档）
 ├── dm05_lab/                          # DM0.5 LAB 训练评估服务端代码与策略推理启动器
 ├── deploy/                            # Linux 服务器一键运维脚本 & Windows 开箱启动脚本
-└── docs/                              # 三大平台独立使用手册、服务器部署总手册与页面截图
+└── docs/                              # 各平台使用手册(含 PI0.5 LAB PDF)、系统架构、评测数据与截图
 ```
 
 ---
@@ -138,10 +149,12 @@ copy config\g1_env.cmd.example config\g1_env.cmd
 
 详细操作与排障指南请查阅：
 - [项目开发说明与开发人员工作总结](PROJECT_DEVELOPMENT_REPORT.md)
+- [PI0.5 LAB V1.1 产品使用手册 (PDF)](docs/manuals/PI0.5_LAB_V1.1_产品使用手册.pdf)
 - [GPU 服务器部署使用总手册](docs/00_37服务器部署使用总手册.md)
 - [平台一：DM05Lab 使用手册](docs/01_DM05Lab_使用手册.md)
 - [平台二：G1 操作台与观众展示屏使用手册](docs/02_G1操作台与观众展示屏_使用手册.md)
 - [平台三：脚本总控台使用手册](docs/03_脚本总控台_使用手册.md)
+- [系统架构、接口索引与三模型评测资料](docs/architecture/)
 
 ---
 

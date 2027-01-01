@@ -1,0 +1,27 @@
+[Unit]
+Description=PI0.5 LAB isolated shadow inference
+After=local-fs.target pi05-observer.service
+Wants=pi05-observer.service
+RequiresMountsFor=/data/pi05-g1 /data2/pi05-g1/studio-checkpoints
+[Service]
+User=pi05
+Group=pi05
+WorkingDirectory=/opt/pi05-g1
+ExecStart=/bin/bash -c 'source /opt/pi05-g1/scripts/env.sh && exec "$W" -m backend.shadow_worker'
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/data/pi05-g1/runtime /data/pi05-g1/database /data/pi05-g1/logs /data/pi05-g1/cache /data/pi05-g1/tmp
+InaccessiblePaths=-/data/ebp -/data/pi05-g1/datasets/raw
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=40G
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=15
+[Install]
+WantedBy=multi-user.target

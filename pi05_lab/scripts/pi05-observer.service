@@ -1,0 +1,26 @@
+[Unit]
+Description=PI0.5 LAB G1 read-only observation bridge
+After=network-online.target
+RequiresMountsFor=/data/pi05-g1/runtime
+[Service]
+Type=simple
+User=pi05
+Group=pi05
+WorkingDirectory=/data/pi05-g1/runtime
+Environment=HOME=/data/pi05-g1/runtime PYTHONDONTWRITEBYTECODE=1
+ExecStart=/bin/bash -c 'source /opt/galbot/galbot_sdk/linux-x86_64-gcc940/setup.sh && exec /opt/ebp-server/.venv/bin/python -u /opt/pi05-g1/scripts/g1_observe.py'
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/data/pi05-g1/runtime
+InaccessiblePaths=/data/pi05-g1/database /data/pi05-g1/experiments /data/pi05-g1/models /data/pi05-g1/datasets /data2/pi05-g1/studio-checkpoints
+IPAddressDeny=any
+IPAddressAllow=localhost 192.168.1.88 192.168.1.99 192.168.1.66
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=12
+[Install]
+WantedBy=multi-user.target

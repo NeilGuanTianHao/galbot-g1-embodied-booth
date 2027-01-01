@@ -1,0 +1,385 @@
+[
+  {
+    "preview_only": true,
+    "events": [
+      {
+        "event_type": "order.intent_detected",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 2,
+        "event_id": "9f60190a35384e71b4f9a37eebdc99a9",
+        "draft_id": "aa6129a9258f4679890da165872b6391"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 2,
+        "event_id": "edefe5c1710b4707a21d8d71118e2fa9",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "base_revision": 0,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "蓝色小牛",
+              "quantity": 2
+            },
+            {
+              "toy_tag": "黄色小鸡",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "event_id": "3c52ebf0162e49b59aced35450851805",
+        "turn_id": 2,
+        "revision": 1,
+        "items": [
+          {
+            "toy_tag": "蓝色小牛",
+            "quantity": 2
+          },
+          {
+            "toy_tag": "黄色小鸡",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 2,
+        "event_id": "11140e376310427986f3420e227fb573",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "revision": 1,
+        "prompt_id": "bf6f72cb2d544126b30389599b45d1d1"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 3,
+        "event_id": "e8da261182144c20949f4ceec3b29228",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "base_revision": 1,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "蓝色小牛",
+              "quantity": 1
+            },
+            {
+              "toy_tag": "黄色小鸡",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "event_id": "2c8313325576481aafe464055fce398d",
+        "turn_id": 3,
+        "revision": 2,
+        "items": [
+          {
+            "toy_tag": "蓝色小牛",
+            "quantity": 1
+          },
+          {
+            "toy_tag": "黄色小鸡",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 3,
+        "event_id": "4beb417129b5458788e74b2276587e68",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "revision": 2,
+        "prompt_id": "b491f65542624f28b450e4804e2018e0"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 4,
+        "event_id": "45cd814d2bd549b3b957e0cc74ea5cec",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "base_revision": 2,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "蓝色小牛",
+              "quantity": 1
+            },
+            {
+              "toy_tag": "红色小老虎",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "event_id": "06fc297b8c874f78a3626a12c86c3c3c",
+        "turn_id": 4,
+        "revision": 3,
+        "items": [
+          {
+            "toy_tag": "蓝色小牛",
+            "quantity": 1
+          },
+          {
+            "toy_tag": "红色小老虎",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 4,
+        "event_id": "018c53a04c00409dbb222a997f1e8e61",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "revision": 3,
+        "prompt_id": "ba276c30f16e42848202111060927c42"
+      },
+      {
+        "event_type": "order.submit_requested",
+        "source": "interaction_agent",
+        "session_id": "40768833efac455bb2ef19a0d69b9eca",
+        "turn_id": 5,
+        "event_id": "8e74e268f27847e3b83783588503682f",
+        "draft_id": "aa6129a9258f4679890da165872b6391",
+        "revision": 3,
+        "prompt_id": "ba276c30f16e42848202111060927c42",
+        "confirmation": "explicit_yes",
+        "submission_id": "8cfaf5be268a4720bec0e924211f58ec"
+      }
+    ]
+  },
+  {
+    "preview_only": true,
+    "events": [
+      {
+        "event_type": "order.intent_detected",
+        "source": "interaction_agent",
+        "session_id": "be41c00cbc634b11ab112a7fc1f8a6a3",
+        "turn_id": 2,
+        "event_id": "356e934a00344a528dba9dfa096af2b1",
+        "draft_id": "9a8318780a034e959d64d0f59204fc3c"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "be41c00cbc634b11ab112a7fc1f8a6a3",
+        "turn_id": 2,
+        "event_id": "35dbccd295f041b2a4b9d9ef9e7500ed",
+        "draft_id": "9a8318780a034e959d64d0f59204fc3c",
+        "base_revision": 0,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "蓝色小牛",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "be41c00cbc634b11ab112a7fc1f8a6a3",
+        "draft_id": "9a8318780a034e959d64d0f59204fc3c",
+        "event_id": "985bde169f8e49c1ac85b54f9a71dbbd",
+        "turn_id": 2,
+        "revision": 1,
+        "items": [
+          {
+            "toy_tag": "蓝色小牛",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "be41c00cbc634b11ab112a7fc1f8a6a3",
+        "turn_id": 2,
+        "event_id": "e9e127ca868d4b45be308c344f3c37a3",
+        "draft_id": "9a8318780a034e959d64d0f59204fc3c",
+        "revision": 1,
+        "prompt_id": "567ed1adb28b4e6c895583798cb885fe"
+      },
+      {
+        "event_type": "draft.discard",
+        "source": "interaction_agent",
+        "session_id": "be41c00cbc634b11ab112a7fc1f8a6a3",
+        "turn_id": 3,
+        "event_id": "05fee6531e404ce7b7c6f3cf6c08c074",
+        "draft_id": "9a8318780a034e959d64d0f59204fc3c",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "preview_only": true,
+    "events": [
+      {
+        "event_type": "order.intent_detected",
+        "source": "interaction_agent",
+        "session_id": "8e9956509a204583bcaf8265f95cb14b",
+        "turn_id": 2,
+        "event_id": "7042419d7b454283b8c0a278cdaf9d24",
+        "draft_id": "d5b7589a66f440f7be217167a446b83b"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "8e9956509a204583bcaf8265f95cb14b",
+        "turn_id": 2,
+        "event_id": "4f36e5858cb94657b3d65ed944fb6ff9",
+        "draft_id": "d5b7589a66f440f7be217167a446b83b",
+        "base_revision": 0,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "黄色小鸡",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "8e9956509a204583bcaf8265f95cb14b",
+        "draft_id": "d5b7589a66f440f7be217167a446b83b",
+        "event_id": "c8b1ea296ea647188ef487b4bd2c02e6",
+        "turn_id": 2,
+        "revision": 1,
+        "items": [
+          {
+            "toy_tag": "黄色小鸡",
+            "quantity": 2
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "8e9956509a204583bcaf8265f95cb14b",
+        "turn_id": 2,
+        "event_id": "3f4b2550c84747bb91c24fc987ef1d7f",
+        "draft_id": "d5b7589a66f440f7be217167a446b83b",
+        "revision": 1,
+        "prompt_id": "b1cd25e119124ab5a9986ac86dd45369"
+      },
+      {
+        "event_type": "order.submit_requested",
+        "source": "interaction_agent",
+        "session_id": "8e9956509a204583bcaf8265f95cb14b",
+        "turn_id": 3,
+        "event_id": "1abba8580fd14a78be7cbff5767304d0",
+        "draft_id": "d5b7589a66f440f7be217167a446b83b",
+        "revision": 1,
+        "prompt_id": "b1cd25e119124ab5a9986ac86dd45369",
+        "confirmation": "explicit_yes",
+        "submission_id": "899ac31486a1492284cfdf6c0337c67a"
+      }
+    ]
+  },
+  {
+    "preview_only": true,
+    "events": []
+  },
+  {
+    "preview_only": true,
+    "events": [
+      {
+        "event_type": "order.intent_detected",
+        "source": "interaction_agent",
+        "session_id": "78de49ff020f4eed99fbe26e179b2fa1",
+        "turn_id": 1,
+        "event_id": "4e12b5c56c384ec99c5581fac5cd5797",
+        "draft_id": "4b65f8b1a05742d1a94bdf41b3130233"
+      },
+      {
+        "event_type": "draft.propose",
+        "source": "interaction_agent",
+        "session_id": "78de49ff020f4eed99fbe26e179b2fa1",
+        "turn_id": 1,
+        "event_id": "c693af58c744471f86a430ba96ba216d",
+        "draft_id": "4b65f8b1a05742d1a94bdf41b3130233",
+        "base_revision": 0,
+        "intent": "request_toys",
+        "slots": {
+          "items": [
+            {
+              "toy_tag": "蓝色小牛",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "event_type": "draft.accepted",
+        "source": "preview.order_manager",
+        "session_id": "78de49ff020f4eed99fbe26e179b2fa1",
+        "draft_id": "4b65f8b1a05742d1a94bdf41b3130233",
+        "event_id": "eff6e39b2d344845811ed59a4da64111",
+        "turn_id": 1,
+        "revision": 1,
+        "items": [
+          {
+            "toy_tag": "蓝色小牛",
+            "quantity": 2
+          }
+        ]
+      },
+      {
+        "event_type": "confirmation.presented",
+        "source": "interaction_agent",
+        "session_id": "78de49ff020f4eed99fbe26e179b2fa1",
+        "turn_id": 1,
+        "event_id": "02ee4fae0c0e4f4296906ff90ba307ed",
+        "draft_id": "4b65f8b1a05742d1a94bdf41b3130233",
+        "revision": 1,
+        "prompt_id": "23acde9858c3492f8a933a784c62bb09"
+      },
+      {
+        "event_type": "order.submit_requested",
+        "source": "interaction_agent",
+        "session_id": "78de49ff020f4eed99fbe26e179b2fa1",
+        "turn_id": 2,
+        "event_id": "eaaa2f5e8cec4f339fbaf0d053b2cd05",
+        "draft_id": "4b65f8b1a05742d1a94bdf41b3130233",
+        "revision": 1,
+        "prompt_id": "23acde9858c3492f8a933a784c62bb09",
+        "confirmation": "explicit_yes",
+        "submission_id": "eb947bb57883437d86635ebd2b5c7917"
+      }
+    ]
+  }
+]

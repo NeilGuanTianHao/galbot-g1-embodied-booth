@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>HALO × G1 ｜ 语音订单与技能执行架构</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f32;--sub:#506b70;--line:#d7e2df;--teal:#006c59;--pale:#e1f3ea;--gold:#934410}
+body{margin:0;color:var(--ink);background:#f2f6f4;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1200px,94%);margin:24px auto 60px}
+header{background:#10393a;color:white;padding:26px 32px;border-radius:17px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header p,header small{color:#c1e0da}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3.3vw,35px);font-weight:620;margin:4px 0 9px;line-height:1.35}
+h2{font-size:20px;margin:0 0 10px}h3{font-size:16px}
+p{color:var(--sub);overflow-wrap:anywhere}
+small{font-size:12px;letter-spacing:.06em}
+header strong{font:600 26px/1.2 "Segoe UI";letter-spacing:3px;color:#ace6cf}
+section{background:#fff;padding:23px 26px;border-radius:15px;border:1px solid var(--line);margin:17px 0}
+.map{display:grid;grid-template-columns:1fr 26px 1.5fr 26px 1fr;align-items:stretch;margin:16px 0 12px}
+.zone{background:#f2f6f6;border:1px solid #e0e8e6;border-radius:10px;padding:16px}
+.zone.primary{background:var(--pale);border-color:#9aceb9}
+.zone small{color:var(--teal);font-weight:650}
+.zone h3{margin:6px 0}.zone p{font-size:14px}
+.arrow{display:grid;place-items:center;font-size:20px;color:var(--teal)}
+.rail{background:#f5f7fb;border:1px solid #dae2ee;color:#35516a;border-radius:8px;padding:12px 15px;margin-top:10px;font-size:14px}
+.choices,.controls,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.choices{margin:15px 0}
+button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #c7d8d4;border-radius:8px;cursor:pointer;color:var(--ink);background:#fff}
+button:hover{background:#f0f8f4}
+button:focus-visible{outline:3px solid #49b697;outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--teal);color:#fff;border-color:var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+.quote{border-left:3px solid #009376;background:#f3f9f6;padding:12px 15px;margin-bottom:14px;border-radius:0 9px 9px 0}
+.process{display:grid;grid-template-columns:1fr 1.1fr;gap:18px}
+#flow{display:grid;gap:5px;align-content:start}
+#flow button{text-align:left;display:grid;grid-template-columns:27px 1fr auto;align-items:center;gap:7px;padding:9px 13px}
+#flow button b{font-weight:580}
+#flow small{letter-spacing:0}
+#flow button[data-current=true]{border-color:#13816b;background:var(--pale);color:#005a49}
+#flow button[data-stop=true]{border-color:#e3bc8c;background:#fff4e3;color:var(--gold)}
+#flow button[data-done=true] span{color:var(--teal)}
+.detail{background:#f5f8f8;border-radius:11px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.detail small{color:var(--teal);font-weight:600}
+.detail h3{font-size:20px;line-height:1.4}
+#counter{font-size:13px;color:var(--sub)}
+#state{background:#183b40;color:#f1f9f5;border-radius:9px;padding:13px 15px}
+#state small{color:#ade4d6;display:block}
+#state div{font-size:17px;overflow-wrap:anywhere;margin:4px 0}
+.controls{margin-top:auto;padding-top:5px}
+#note{font-size:13px;color:#765121}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:14px;text-align:left}
+td,th{padding:11px 12px;border-bottom:1px solid #e4ece9;vertical-align:top}
+th{color:#2a6258;background:#f0f7f4}
+td:first-child{min-width:135px;font-weight:600}
+td:nth-child(2){min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid div{padding:14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.grid b{color:var(--teal);display:block;margin-bottom:5px}
+footer{font-size:13px;color:var(--sub)}
+@media(max-width:800px){main{margin-top:10px}header,section{padding:17px}header strong{display:none}.map,.process,.grid{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.choices button{padding:7px 10px}.detail{padding:15px}#flow button{padding:7px 9px}.map{margin-top:12px}.zone{padding:13px}}
+@media print{body{background:#fff}main{width:100%;margin:0}section{break-inside:avoid}button{font-size:12px}.controls{display:none}.map{grid-template-columns:1fr 24px 1.5fr 24px 1fr}.process,.grid{grid-template-columns:1fr 1fr}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><div><small>架构提案　/　单台 Galbot G1</small><h1>从一句话到一笔可核验的订单</h1><p>HALO 保管订单和执行记录。语音、模型与机器人分别提供识别结果、动作候选和实际回执。</p></div><strong>HALO</strong></header>
+<section>
+<h2>系统分工</h2>
+<div class="map">
+<div class="zone"><small>交互端 · Windows</small><h3>麦克风与 Showcase</h3><p>采集语音、分段存档、播放回复。顾客屏显示商品与进度，操作台处理复核和异常。</p></div>
+<div class="arrow">↔</div>
+<div class="zone primary"><small>业务中心 · Linux 服务器</small><h3>HALO 订单与任务管理</h3><p>ASR 最终文本 → LLM 订单草稿 → 目录、库存和能力审核 → 顾客确认 → 生成版本化计划 → 按回执推进。</p></div>
+<div class="arrow">↔</div>
+<div class="zone"><small>执行端 · 机器人有线侧</small><h3>G1 Runtime</h3><p>接收已批准技能，核对现场条件，选择 VLA 或固定脚本。采集动作回执和验证证据，异常时暂停。</p></div>
+</div>
+<div class="rail"><b>模型交付</b>　PI0.5 LAB 管训练、评估与导出。签核后的模型包进入技能注册表，计划锁定模型、输入输出约定和脚本版本。</div>
+<div class="rail"><b>状态回传</b>　机器人反馈 → 结果核验 → HALO 持久化事件与数量 → Showcase 和语音播报。现场急停与设备保护独立于对话链路。</div>
+</section>
+<section>
+<div class="row"><h2>订单流程演练</h2><small>纯本地示例 · 全部事件均为模拟</small></div>
+<p>选择场景，点击任一步查看责任模块和推进条件。商品与托盘映射仅用于说明。</p>
+<div class="choices" id="choices"></div>
+<div class="quote" id="utterance"></div>
+<div class="process">
+<div id="flow"></div>
+<div class="detail" aria-live="polite">
+<div class="row"><small id="owner"></small><span id="counter"></span></div>
+<h3 id="title"></h3><p id="description"></p>
+<div id="state"><small>订单与实物状态</small><div id="progress"></div><small id="event"></small></div>
+<p id="note"></p>
+<div class="controls"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">查看结局</button></div>
+</div>
+</div>
+</section>
+<section>
+<h2>一件商品怎样完成</h2>
+<div class="scroll"><table>
+<thead><tr><th>技能或检查</th><th>建议实现</th><th>推进条件</th></tr></thead>
+<tbody>
+<tr><td>定位与到位</td><td>商品目录、视觉、固定工位脚本</td><td>托盘与商品匹配，目标可见，当前姿态满足技能的起始范围。</td></tr>
+<tr><td>抓取 GRASP</td><td>按商品和手臂选择 VLA</td><td>视觉和夹爪反馈共同支持已持物。夹爪闭合一项证据不足。</td></tr>
+<tr><td>移动和交接</td><td>已验收的过渡脚本或独立技能</td><td>持续持物，末态与下一个技能起态兼容。缺少兼容过渡则暂停。</td></tr>
+<tr><td>入篮 PUT</td><td>左手放置 VLA 与独立释放检查</td><td>核对目标篮筐、物体位置和释放条件，再检查物体留在篮内、夹爪已空。</td></tr>
+<tr><td>交付</td><td>首版由工作人员核验和交付</td><td>每个订单单元各有一条有效证据，交接完成后更新订单。自动递交需要单独验收。</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>工程约定</h2>
+<div class="grid">
+<div><b>音频和会话</b>每段录音保存音频引用、时间、语言和摘要。临时转写只供预览，最终转写按会话和轮次去重。对话负责追问、确认、修改、取消和查询。</div>
+<div><b>订单和计划</b>订单有版本，每件实物有编号。确认时重新核库存和技能，原子预留库存。改动生成新版本，已交付件保留记录，余下工作重新确认。</div>
+<div><b>执行和恢复</b>单台机器人同一时刻只有一个任务持有执行权。每步使用唯一请求号。断线后先核对持物、篮筐和已完成记录，结果未知时转人工复核。</div>
+<div><b>交付和审计</b>展示屏按事件序号重放，原始音频和内部日志仅限授权操作员。记录订单、模型包、脚本、验证来源和人工确认，区分回放、影子测试和现场执行。</div>
+</div>
+</section>
+<footer>设计范围　现有 Showcase V1.2 模拟合同与 PI0.5 LAB 影子测试。此图用于评审拟议流程，无麦克风、网络或机器人调用。</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const step=(title,owner,description,progress,event,note='',pause=false)=>({title,owner,description,progress,event,note,pause});
+function intake(text,items){
+ return [
+ step('录音与转写','语音网关','把语音片段写入受控存储，识别时同步展示临时字幕。最终文本为“'+text+'”。','本轮已收音','TRANSCRIPT_FINAL','同一轮最终文本重复到达时复用原关联记录。'),
+ step('识别顾客意图','语言理解','从最终文本提取意图和有序商品行。'+items,'等待审核','DRAFT_CREATED','模型输出受字段和商品目录限制。')
+ ];
+}
+const request='我要一只蓝牛和一只红老虎。';
+const draft=intake(request,'草稿为蓝牛 × 1、红老虎 × 1。');
+const planned=[...draft,
+ step('审核与确认','HALO 订单服务','核对商品、库存、托盘、篮筐、可用技能和资源。向顾客复述，收到明确确认后预留两件。','订单已确认 · 预留 2 件','ORDER_CONFIRMED','此处假设能力已完成验收。当前现场只能做只读推理。'),
+ step('生成逐件计划','HALO 任务规划','保留原始顺序。先蓝牛，后红老虎。每件经过定位、抓取、转运、放置与核验，最后交付一次。','入篮 0 / 2 · 待执行','PLAN_APPROVED','执行前再次检查现场物体和设备状态。')
+];
+const first=[...planned,
+ step('抓取蓝牛','G1 Runtime','通过已批准的 GRASP 技能抓取。根据视觉和夹爪反馈，核验蓝牛已在左手中。','已持蓝牛 · 入篮 0 / 2','PICK_VERIFIED','只有抓取结果符合下一个技能的起始条件，才能转运。'),
+ step('放置并验证蓝牛','技能执行与验证','转运到篮筐上方。独立检查允许释放后，使用 PUT 技能。物品留在篮内，夹爪已空。','蓝牛已入篮 · 1 / 2','PLACE_VERIFIED','同一件商品重复收到验证回执只计一次。')
+];
+const success=[...first,
+ step('抓取并放置红老虎','G1 Runtime','返回取物位，重新定位目标。重复抓取、持物验证、转运和入篮验证。','已入篮 2 / 2 · 待交接','BASKET_READY','订单仍等待交付证据。'),
+ step('确认交付','现场操作员与 HALO','工作人员核对篮内商品，递给顾客并登记交付。系统释放资源，显示完成并播报结果。','交付 2 / 2 · 已完成','ORDER_COMPLETED','若音箱故障，可在屏幕查看结果，已完成的任务沿用原记录。')
+];
+const ambiguous='给我两个那个。';
+const single='我要一只黄色小鸡。';
+const examples=[
+ ['多件成功',request,success],
+ ['指代不清',ambiguous,[...intake(ambiguous,'数量是 2，商品未确定。'),step('追问商品','对话管理','询问“您说的是蓝牛、红老虎，还是黄色小鸡？”下一轮补齐同一份草稿。','等待补充商品','NEEDS_CLARIFICATION','保留已识别的数量。',true)]],
+ ['缺货',request,[...draft,step('核对库存','订单审核','红老虎库存不足。询问顾客是否只保留蓝牛或更换商品。','等待顾客选择 · 已预留 0 件','NEEDS_REVISION','保留原始请求，替代商品需顾客确认。',true)]],
+ ['抓取失败',request,[...first,step('第二件抓取失败','结果核验','第二件没有可靠持物证据。记录当前物体位置和夹爪状态，等待人工决定是否重新定位。','蓝牛已入篮 · 1 / 2','PICK_FAILED','恢复点是第二件商品。已核验的蓝牛保留在订单中。',true)]],
+ ['传感器中断',request,[...first,step('放置后丢失画面','G1 Runtime','第二件放置动作已结束，但摄像头中断，无法验证实物落点。冻结新动作，等待核验篮内物体和夹爪。','已核验 1 / 2 · 第二件结果未知','RESULT_UNKNOWN','恢复时优先补验证，防止重复抓取。',true)]],
+ ['单件交付',single,[...intake(single,'草稿为黄色小鸡 × 1。'),step('审核交付方式','HALO 订单服务','若客户要求直接递到手中，而现场只批准了入篮，先询问是否接受放入取货篮后由工作人员交付。','等待确认交付方式','NEEDS_CONFIRMATION','选择未获批准的交付方式时，保持等待或转人工。',true)]]
+];
+let scene=0,index=0;
+function render(){
+ const [label,words,list]=examples[scene];
+ byId('utterance').textContent='顾客说　“'+words+'”';
+ byId('choices').replaceChildren(...examples.map(([name],n)=>{
+   const b=document.createElement('button');
+   b.textContent=name;
+   b.setAttribute('aria-pressed',String(n===scene));
+   b.onclick=()=>{scene=n;index=n?examples[n][2].length-1:0;render();byId('choices').children[n].focus()};
+   return b;
+ }));
+ byId('flow').replaceChildren(...list.map((s,n)=>{
+   const b=document.createElement('button');
+   b.dataset.current=String(n===index);b.dataset.done=String(n<index);b.dataset.stop=String(n===index&&s.pause);
+   if(n===index)b.setAttribute('aria-current','step');
+   for(const [tag,val] of [['span',n<index?'✓':n+1],['b',s.title],['small',n===index?(s.pause?'等待处理':'当前步骤'):'']]){
+     const node=document.createElement(tag);node.textContent=val;b.append(node);
+   }
+   b.onclick=()=>{index=n;render();byId('flow').children[n].focus()};
+   return b;
+ }));
+ for(const field of ['owner','title','description','event','progress','note'])byId(field).textContent=list[index][field];
+ byId('counter').textContent=label+' · '+(index+1)+' / '+list.length;
+ byId('prev').disabled=index===0;
+ byId('next').disabled=byId('end').disabled=index===list.length-1;
+}
+byId('prev').onclick=()=>{index--;render()};
+byId('next').onclick=()=>{index++;render()};
+byId('end').onclick=()=>{index=examples[scene][2].length-1;render()};
+render();
+</script>
+</html>

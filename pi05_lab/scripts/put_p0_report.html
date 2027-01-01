@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>PUT · 轨迹与松爪复核 | PI0.5 LAB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f5;color:#173537;font:15px/1.65 Inter,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:26px 16px}
+header,section{padding:24px 28px;margin:0 0 18px;border:1px solid #dce7e3;border-radius:16px;background:white}
+header{background:#12383a;color:white}
+header small{letter-spacing:1.8px;color:#88dcca}
+h1,h2,p{margin:0 0 10px}h1{font-size:27px}h2{font-size:19px}
+header p{color:#cae2dd;margin:0}
+small,.hint{color:#577372;font-size:13px}
+.warn{color:#855019;background:#fff3de;border-radius:10px;padding:12px 15px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0}
+button,select{border:1px solid #bbd5ce;border-radius:8px;padding:7px 11px;color:#085e52;background:white;font:inherit;cursor:pointer}
+button.primary{background:#007764;color:white}
+#frames{width:100%;display:block;background:#122b2c;aspect-ratio:1152/316}
+.cameras{display:grid;grid-template-columns:repeat(3,1fr);color:#d8eeeb;background:#112f31;text-align:center;padding:6px;border-radius:10px 10px 0 0}
+input[type=range]{width:100%;accent-color:#00836c}
+canvas{width:100%;display:block;height:132px}
+.scroll{overflow:auto;max-height:360px;margin:12px 0}
+table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:8px 12px;border-bottom:1px solid #edf1ef}
+td:first-child,th:first-child{text-align:left}
+th{position:sticky;top:0;background:#e9f4ef;color:#25605a}
+tr:hover td{background:#f3f9f6}
+.key{color:#087864;font-weight:bold}.orange{color:#b95d23;font-weight:bold}
+.label{display:inline-block;min-width:4em}
+a{color:#007764}
+@media(max-width:600px){main{padding:12px 8px}section,header{padding:14px}h1{font-size:23px}button,select{font-size:14px}.cameras{font-size:12px}}
+</style>
+<main>
+<header><small>PI0.5 LAB　/　PUT V1　·　离线分析</small>
+<h1>左手放置 · 轨迹与松爪复核</h1>
+<p>56 条原始示教　·　3 个模型权重　·　6 条验证轨迹　·　366 组真机静态预测</p></header>
+<section>
+<div class="row"><h2>示教影像与动作</h2><label>选择轨迹
+<select id="ep"><option value="3">EP 3 · seg_0009</option><option value="14">EP 14 · seg_0029</option></select></label></div>
+<p id="insight"></p>
+<div class="cameras"><span>头部左目</span><span>左腕</span><span>右腕</span></div>
+<img id="frames" alt="原始 MCAP 三路相机同步预览">
+<input id="frame" type="range" min="0" value="8" aria-label="帧号">
+<div class="row"><button class="primary" id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<button id="risk">首次预测张开</button><button id="actual">示教目标张开</button><button id="sensed">反馈达到 50</button></div>
+<p id="live"></p>
+<div class="row"><label>曲线 <select id="joint"><option value="7">夹爪</option></select></label>
+<div><span class="key">― 反馈</span>　<span class="orange">― 示教目标</span>　<span class="hint">竖线为所选帧</span></div></div>
+<canvas id="plot"></canvas>
+<small id="sync"></small>
+<p class="hint">帧号从 0 计算。播放按 30 Hz 时间轴推进。原始视频按审核映射抽帧，画面下方附带当帧夹爪读数。预测张开指 12788 步权重在完整夹持窗口内推测的最早张开时刻，画面记录实际示教。</p>
+</section>
+<section><h2>提前张开检测</h2>
+<div class="row"><label>模型 <select id="step"><option>12788</option><option>8526</option><option>4263</option></select></label>
+<label>窗口 <select id="filter"><option value="premature">完整夹持期内张开</option><option value="early">比示教早超过 5 步</option><option value="fn">预警漏报</option><option value="fp">预警误报</option><option value="missed">漏掉示教张开</option></select></label>
+<label>轨迹 <select id="which"><option value="0">全部验证轨迹</option><option>3</option><option>14</option></select></label></div>
+<p id="alarm"></p>
+<div class="scroll" id="scores"></div>
+<p class="warn" id="limitations"></p>
+<div class="scroll" id="windows"></div>
+<small>“查看”跳到预测对应的实拍帧，只有 EP 3、14 附带影像。完整数据见 <a href="release.csv">2,949 个窗口明细</a>。窗口相互重叠，计数不能换算成放置失败次数。</small>
+<p class="hint">离线核对把夹爪目标首次达到 50 的时间与示教对比。预警只读当前及过去的 7 轴反馈，使用训练集 50 条示教按轨迹留一选参，比较最接近的 3 条轨迹的剩余步数中位数。预测早于该估计超过 5 步时标记。评测覆盖每个模型开头仍处于夹持期的 617 个窗口，另报已张开阶段预警。该规则限于单次松爪的 PUT 数据。</p></section>
+<section><h2>约 100 毫秒的差异来自哪里</h2>
+<p>原始消息头时钟下，目标与反馈最佳匹配相差约 120 ms。统一改用 MCAP 落盘记录的时间戳后约为 90 ms。控制器同一消息中的指令位置与状态位置仍相差约 82 ms，说明控制链跟随过程占了主要部分。</p>
+<div class="scroll" id="clock"></div>
+<p class="hint">统计为 56 条轨迹各自最小化左臂七轴平均绝对误差的位移量。搜索 −50 到 200 ms，步长 2 ms，使用线性插值和固定比较区间。原有 100 ms 来自 30 Hz 网格与前值保持。反馈消息头与记录时间中位差约 29 ms，目标消息头接近记录时间。各项有重叠，不能相加或作为固定改帧量。物理响应、滤波和传输各自的绝对延迟仍需同步时钟实测。</p>
+<p id="sensor"></p></section>
+<section><h2>轨迹衔接 · 对照试验</h2>
+<p>使用前 8 步平滑混合上个窗口的末端趋势和新预测，位移按七轴共享比例缩放。取数字模型关节速度上限的 90% 作为离线试验预算，即 1.35 rad/s。筛查线为 1.5 rad/s。</p>
+<div class="scroll" id="motion"></div>
+<p id="position"></p>
+<p class="warn" id="moving"></p>
+<p class="hint">静态回放每个窗口从实测姿态出发。连续切换按实际预测完成时间差折算间隔，以前一个窗口的预测轨迹为参考。运动测试采用 6 条留出示教的 983 个目标窗口。采样接触检查只覆盖静态单窗口中的数字模型，工具、桌面、篮筐、力学和闭环跟踪仍待验证。</p>
+<a href="motion.csv">逐窗口衔接记录</a>　<a href="summary.json">统计结果</a>　<a href="training_selection.json">训练集选参</a></section>
+</main>
+<script id="evidence" type="application/json">__DATA__</script>
+<script>
+const d=JSON.parse(document.getElementById('evidence').textContent)
+const $=id=>document.getElementById(id), fmt=(n,k=3)=>n.toFixed(k)
+const table=(id,labels,rows)=>{
+ const t=document.createElement('table')
+ const h=t.createTHead().insertRow()
+ for(const name of labels){const c=document.createElement('th');c.textContent=name;h.append(c)}
+ const body=t.createTBody()
+ for(const row of rows){
+  const tr=body.insertRow()
+  for(const value of row){
+   const cell=tr.insertCell()
+   if(value instanceof Node)cell.append(value)
+   else cell.textContent=value
+  }
+ }
+ $(id).replaceChildren(t)
+}
+const video=()=>d.video[$('ep').value]
+let timer=null
+function pause(){cancelAnimationFrame(timer);timer=null;$('play').textContent='播放'}
+function renderFrame(){
+ const v=video(), n=Number($('frame').value), j=Number($('joint').value)
+ $('frames').src='ep'+$('ep').value+'/'+n+'.jpg'
+ const s=j===7?v.grip_feedback:v.angles.map(x=>x[j])
+ const a=j===7?v.grip_target:v.targets.map(x=>x[j])
+ const unit=j===7?'':' rad'
+ $('live').textContent='第 '+n+' 帧 · '+fmt(n/30,2)+' 秒　反馈 '+fmt(s[n])+unit+'　目标 '+fmt(a[n])+unit
+ const chart=$('plot'),w=chart.clientWidth,h=132,scale=window.devicePixelRatio||1
+ chart.width=w*scale;chart.height=h*scale
+ const ctx=chart.getContext('2d');ctx.scale(scale,scale)
+ const lo=Math.min(...a,...s),hi=Math.max(...a,...s)
+ const x=i=>48+i*(w-55)/(v.frames-1),y=u=>12+(hi-u)*94/Math.max(hi-lo,1e-5)
+ ctx.fillStyle='#567572';ctx.font='11px sans-serif'
+ for(const val of [hi,(hi+lo)/2,lo]){
+  ctx.fillText(fmt(val,2),1,y(val)+4);ctx.strokeStyle='#e2ebe8'
+  ctx.beginPath();ctx.moveTo(x(0),y(val));ctx.lineTo(w,y(val));ctx.stroke()
+ }
+ for(const [seq,color] of [[a,'#c76823'],[s,'#00836c']]){
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath()
+  seq.forEach((value,i)=>ctx.lineTo(x(i),y(value)));ctx.stroke()
+ }
+ ctx.strokeStyle='#1e3738';ctx.beginPath();ctx.moveTo(x(n),5);ctx.lineTo(x(n),110);ctx.stroke()
+ ctx.fillText('0',48,128);ctx.fillText((v.frames-1)+' 帧',w-43,128)
+}
+function seek(n){pause();$('frame').value=n;renderFrame()}
+function episode(n){
+ $('ep').value=n
+ const v=video()
+ $('frame').max=v.frames-1
+ $('insight').textContent=Number(n)===3?'EP 3 · 第 8 帧玩偶在桌边。第 177 帧目标跨过 50，第 182 帧反馈跨过 50。第 189 帧可见玩偶落入篮内。':'EP 14 · 第 103 帧仍夹持玩偶。第 123 帧目标跨过 50，第 134 帧反馈跨过 50，撤臂后玩偶留在篮中。'
+ $('sync').textContent='共 '+v.frames+' 帧 · 三路摄像头相对审核时间轴的最大偏差 '+fmt(Math.max(...Object.values(v.skew)),2)+' ms'
+ seek(Number(n)===3?8:103)
+}
+for(let n=0;n<7;n++)$('joint').add(new Option('J'+(n+1),n))
+$('ep').onchange=()=>episode($('ep').value)
+$('frame').oninput=()=>seek($('frame').value)
+$('prev').onclick=()=>seek(Number($('frame').value)-1)
+$('next').onclick=()=>seek(Number($('frame').value)+1)
+$('joint').onchange=renderFrame
+$('actual').onclick=()=>seek(video().grip_target.findIndex(n=>n>=50))
+$('sensed').onclick=()=>seek(video().grip_feedback.findIndex(n=>n>=50))
+$('risk').onclick=()=>episode($('ep').value)
+$('play').onclick=()=>{
+ if(timer!==null){pause();return}
+ const now=performance.now(),start=+$('frame').value===video().frames-1?0:+$('frame').value
+ $('play').textContent='暂停'
+ function tick(t){
+  const n=Math.min(video().frames-1,start+Math.floor(Math.max(0,t-now)*.03))
+  if(+$('frame').value!==n){$('frame').value=n;renderFrame()}
+  if(n===video().frames-1)pause()
+  else timer=requestAnimationFrame(tick)
+ }
+ timer=requestAnimationFrame(tick)
+}
+window.addEventListener('resize',renderFrame)
+function alerts(){
+ const step=+$('step').value, m=d.alarm[step], mode=$('filter').value
+ const rows=d.rows.filter(x=>x.step===step&&(!+$('which').value||x.ep===+$('which').value)).filter(x=>{
+  const positive=['early','premature'].includes(x.label)
+  if(mode==='fn')return positive&&!x.warning
+  if(mode==='fp')return !positive&&x.label!=='already_open'&&x.warning
+  return x.label===mode
+ })
+ $('alarm').textContent='该权重共 '+m.counts.premature+' 个完整夹持窗口预测张开，另有 '+m.counts.early+' 个窗口早于示教超过 5 步。当前筛选 '+rows.length+' 个窗口。'
+ table('scores',['预警方法','命中','漏报','误报','正确排除','召回率'],[['仅关节位置',m.baseline],['加入运动趋势',m.comparison]].map(([name,c])=>[name,c.tp,c.fn,c.fp,c.tn,fmt(100*c.tp/(c.tp+c.fn),1)+'%']))
+ $('limitations').textContent='预警用于筛查。完整夹持期提前张开的 '+m.counts.premature+' 个窗口中命中 '+m.hold.detected+' 个。示教已张开的 366 个窗口中另有 '+m.counts.post_open_warnings+' 次提示。'
+ table('windows',['EP','起点帧','预测张开帧','示教张开帧','预警','影像'],rows.map(x=>{
+  const frame=x.pred===null?x.start:x.start+x.pred
+  const button=document.createElement('button')
+  button.textContent='查看'
+  button.onclick=()=>{episode(x.ep);seek(frame);$('frames').scrollIntoView({block:'center'})}
+  return [x.ep,x.start,x.pred===null?'未张开':frame,x.truth===null?'窗口内夹持':x.start+x.truth,x.warning?'提示':'—',d.video[x.ep]?button:'—']
+ }))
+}
+for(const id of ['step','filter','which'])$(id).onchange=alerts
+const clocks=d.clocks
+table('clock',['时间基准或信号对','最小 ms','中位 ms','最大 ms'],Object.entries({raw_headers:'原始目标 → 反馈消息头',arm_clock:'原始目标 → 左臂分组时间戳',record_clock:'目标 → 反馈记录时间',target_to_wbc:'外部目标 → 控制器目标',wbc_to_command:'控制器目标 → 指令',command_to_pvt:'指令 → PVT 位置',pvt_to_state:'PVT 位置 → 状态',command_to_state:'指令 → 控制器状态',wbc_to_sensor:'控制器状态 → 反馈消息头'}).map(([key,name])=>[name,clocks[key].min,clocks[key].p50,clocks[key].max]))
+$('sensor').textContent='在 '+clocks.sensor_samples+' 个原始反馈时刻中，'+clocks.velocity_flags+' 个时刻至少一轴记录速度超过数字模型的 1.5 rad/s 筛查线，峰值 '+fmt(clocks.velocity_peak.max)+' rad/s。'
+const m=d.motion
+table('motion',['样本','原始超限','优化后超限','原峰值 rad/s','优化后峰值 rad/s'],[['静态预测首步',m.first_raw,m.first_new],['全部静态预测点',m.full_raw,m.full_new],['连续窗口衔接',m.seams_raw,m.seams_new],['运动示教首步',m.moving.before,m.moving.after]].map(([name,a,b])=>[name,a.over+' / '+a.frames,b.over+' / '+b.frames,fmt(a.speed.max),fmt(b.speed.max)]))
+$('position').textContent='静态单窗口终点最大偏差 '+fmt(m.max_endpoint_error)+' rad。连续切换时首点相对新预测最大偏差 '+fmt(m.seam_displacement.max)+' rad。运动示教固定时长下的终点偏差 P95 为 '+fmt(m.moving.end_error.p95)+' rad，最大 '+fmt(m.moving.end_error.max)+' rad。'
+const t=m.moving.stretch
+$('moving').textContent='允许延时的离线方案保留全部示教窗口终点，其中 '+t.extended+' 个窗口需要延长时间。延长量中位 '+fmt(t.delay_ms.p50,1)+' ms，最大 '+fmt(t.delay_ms.max,1)+' ms。294 个含张开事件的窗口中，按同一时间轴计算的松爪延时最大 '+fmt(t.release_ms.max,1)+' ms。'
+episode(3);alerts()
+</script>
+</html>

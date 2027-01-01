@@ -1,0 +1,112 @@
+.ev .evlist > div,
+.evtrial {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.ev .evlist {
+  margin-bottom: 14px;
+}
+.ev button[aria-pressed="true"] {
+  color: #006b5c;
+  border-color: #69b6a9;
+  background: #e4f6f1;
+}
+.ev .scroll,
+.ev .grid,
+.ev .sectionhead,
+.ev details {
+  margin: 18px 0 12px;
+}
+.ev th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #f3f7f7;
+  color: #3f5f60;
+  min-width: 185px;
+}
+.ev td,
+.ev th {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  padding: 11px 15px;
+  white-space: nowrap;
+}
+.ev td {
+  border-bottom: 1px solid #edf2f1;
+}
+.ev td b {
+  color: #007967;
+}
+.ev p {
+  line-height: 1.7;
+  margin: 14px 0;
+}
+.ev summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--g);
+}
+.ev .sectionhead {
+  flex-wrap: wrap;
+}
+.evflags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.evflags span {
+  background: #fff6de;
+  color: #905600;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.evflags .risk {
+  background: #ffe8e6;
+  color: #ae3f2c;
+}
+.evform form {
+  padding: 16px;
+  background: #f4f8f8;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+  margin: 12px 0;
+}
+.evform label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.evform input,
+.ev select {
+  min-width: 0;
+  max-width: 100%;
+}
+.evtrial {
+  overflow-wrap: anywhere;
+}
+.evtrial > div,
+.evtrial > span {
+  max-width: 100%;
+}
+.ev select {
+  max-width: 100%;
+}
+.ev .scroll {
+  overflow: auto;
+}
+.ev .grid > div {
+  min-width: 0;
+}
+.ev .grid {
+  padding: 10px 0;
+}

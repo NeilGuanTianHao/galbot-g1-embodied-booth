@@ -1,0 +1,8 @@
+[Unit]
+Description=PI0.5 LAB check completed data1219 packages
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=90s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

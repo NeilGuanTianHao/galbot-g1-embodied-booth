@@ -1,0 +1,10 @@
+.protection{border-top:1px solid #e0ebe7;padding-top:18px;margin:18px 0}
+.protection .row{flex-wrap:wrap;gap:16px}
+.protection .row label{display:flex;align-items:center;gap:7px;color:#244842;font-size:14px}
+.protection input[type=checkbox]{height:16px;width:16px;margin:0;accent-color:#008673}
+.protection .form{grid-template-columns:repeat(auto-fit,minmax(115px,1fr));margin:16px 0}
+.val-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.val-grid>div{border-radius:10px;background:#f4f8f7;color:#526966;padding:14px;font-size:12px}
+.val-grid b{display:block;margin:6px 0;color:#133f3a;font-size:21px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.validation .meter{margin:8px 0}
+.validation .chip,.best-flag{display:inline-block;border-radius:6px;padding:3px 8px;background:#e0f5ed;color:#05674e;font-size:12px}

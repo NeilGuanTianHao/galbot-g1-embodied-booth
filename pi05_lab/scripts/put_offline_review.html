@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PUT 离线诊断 · PI0.5 LAB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#193536;background:#f2f6f5;font:15px/1.65 Inter,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,95%);margin:auto;padding:32px 0}
+header{background:#113736;color:#fff;border-radius:18px;padding:28px 32px}
+header small{color:#93d9ca;letter-spacing:1px}
+h1,h2,p{margin:0 0 10px}
+h2{font-size:20px}
+header p{color:#c1dbd5;margin:0}
+section{background:white;border:1px solid #dfebe7;border-radius:15px;margin:18px 0;padding:24px;min-width:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+select{max-width:100%;padding:8px 10px;font:inherit;border:1px solid #a9c9c1;border-radius:8px;background:#fff;color:#174c44}
+label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.table{overflow:auto;max-height:410px;margin:16px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid #e9eeee;text-align:right}
+th{background:#eff6f3;position:sticky;top:0;font-weight:600;color:#38645b}
+td:first-child,th:first-child{text-align:left}
+tr:hover td{background:#f3f9f7}
+tr.selected td{background:#dff5ec;color:#085948}
+.hint{font-size:13px;color:#607877}
+.highlight{padding:12px 16px;background:#fff4df;border-radius:10px;color:#855115}
+#lags{display:flex;gap:3px;height:165px;align-items:end;border-bottom:1px solid #cddfd9;margin:20px 0 26px}
+.bar{position:relative;flex:1;background:#acd5cb;min-width:0;border-radius:4px 4px 0 0}
+.bar.best{background:#007b68}
+.bar.zero{background:#e69c56}
+.bar small{position:absolute;bottom:-24px;width:100%;text-align:center;font-size:11px}
+details summary{cursor:pointer;font-weight:600;color:#006954}
+footer{overflow-wrap:anywhere;color:#627977;font-size:12px}
+@media(max-width:650px){section,header{padding:16px}main{padding-top:10px}h1{font-size:24px}td,th{padding:7px 8px}#lags{gap:2px}}
+</style>
+<main>
+<header>
+<small>PI0.5 LAB　/　G1 · LEFT HAND PUT</small>
+<h1>首步偏差与松爪时机</h1>
+<p>56 条示教 · 12,252 帧 · 6 条留出轨迹 · 每个权重 983 个验证窗口</p>
+</header>
+<section>
+<h2>关节目标与反馈的时间关系</h2>
+<p id="lagSummary"></p>
+<div id="lags" aria-label="不同反馈偏移帧数下的平均绝对误差"></div>
+<p class="hint">横轴为反馈相对目标偏移的帧数。正值取之后的反馈。柱高为 7 个关节平均绝对误差，每条轨迹等权。橙色表示同一帧，深绿色表示误差最小。计算只在每条轨迹内部进行，使用统一的可比较区间。</p>
+<p class="highlight">控制系统的跟随过程和记录时间差都可能产生这个现象。此次回放沿用发布时的原始对齐。</p>
+<div class="table" id="motion"></div>
+<p class="hint">每行取七个关节中最大的绝对值，以固定底座 URDF 的 1.5 rad/s 为筛查线。目标与反馈之差乘以 30 表示假设在一帧内追到目标所需的速度。相邻反馈差分来自 30 Hz 重采样数据，保留了采样误差。所有超限均为离线筛查结果。</p>
+<details><summary>查看 56 条示教的逐条统计</summary><div class="table" id="episodes"></div></details>
+</section>
+<section>
+<div class="row">
+<h2>夹爪提前张开</h2>
+<label>模型权重<select id="step"><option>12788</option><option>8526</option><option>4263</option></select></label>
+</div>
+<p>以目标刻度首次达到 50 作为张开时刻。每个预测窗口共 50 步，相邻窗口重叠 49 步。下表只看示教在完整窗口内始终保持夹持的样本。</p>
+<div class="table" id="byEpisode"></div>
+<p id="summary" class="highlight"></p>
+<p class="hint">持续张开指同一窗口内至少连续 5 步达到阈值。计数单位是窗口，同一段异常可能被多个窗口计入。</p>
+<div class="row"><label>复查轨迹<select id="episode"></select></label>
+<label>首次预测张开<select id="prefix">
+<option value="50">全部 50 步</option><option value="25">前 25 步</option><option value="15">前 15 步</option><option value="10">前 10 步</option><option value="5">前 5 步</option>
+</select></label></div>
+<p id="count"></p>
+<div class="table" id="cases"></div>
+<p class="hint">EP 对应 LAB 审核编号，源文件编号可能不同。窗口起点和轨迹帧从 0 计算，预测步数从 1 计算。根据文件名和窗口起点可回到对应示教片段。</p>
+</section>
+<section>
+<h2>改变观察范围会漏掉多少次张开？</h2>
+<p>每一行按该长度重新判断示教是否应当张开。只统计起点仍夹持的窗口。示教将在第 6 步张开的窗口，在前 5 步应计入夹持，在前 10 步应计入张开。</p>
+<div class="table" id="tradeoff"></div>
+<p class="hint">“漏报”表示示教已在观察范围内张开，而预测尚未达到 50。短窗口改变了分母和任务难度。静态回放无法判断真实闭环表现。</p>
+</section>
+<footer id="source"></footer>
+</main>
+<script type="application/json" id="payload">__REPORT_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('payload').textContent);
+const el=id=>document.getElementById(id);
+const format=(x,n=3)=>x.toFixed(n);
+const ratio=(n,d)=>d ? n+' / '+d+' ('+format(100*n/d,1)+'%)' : '—';
+function table(id,head,rows) {
+  const grid=document.createElement('table');
+  const header=grid.createTHead().insertRow();
+  for (const name of head) {
+    const cell=document.createElement('th');
+    cell.textContent=name;
+    header.append(cell);
+  }
+  const body=grid.createTBody();
+  for (const values of rows) {
+    const tr=body.insertRow();
+    for (const value of values) tr.insertCell().textContent=value;
+  }
+  el(id).replaceChildren(grid);
+}
+const {offsets,mae,best_per_episode}=data.lag;
+const best=offsets[mae.indexOf(Math.min(...mae))];
+const same=mae[offsets.indexOf(0)];
+el('lagSummary').textContent=best_per_episode.filter(x=>x===best).length+' 条轨迹的最佳偏移均为 +'+best+' 帧，约 '+Math.round(best*1000/30)+' ms。平均误差从 '+format(same,5)+' 降至 '+format(Math.min(...mae),5)+' rad。';
+offsets.forEach((offset,i)=>{
+  const bar=document.createElement('div');
+  bar.className='bar '+(offset===0?'zero':offset===best?'best':'');
+  bar.style.height=95*mae[i]/Math.max(...mae)+'%';
+  bar.title=offset+' 帧 · '+format(mae[i],5)+' rad';
+  if (offset%3===0) {
+    const label=document.createElement('small');
+    label.textContent=offset;
+    bar.append(label);
+  }
+  el('lags').append(bar);
+});
+table('motion',['指标','超过筛查线','中位 rad/s','P95 rad/s','峰值 rad/s'],
+  Object.entries({initial:'仅每条示教首帧的目标差',gap:'全部帧的目标差',feedback:'相邻反馈差分',commands:'相邻目标差分'}).map(([k,title])=>{
+    const m=data.metrics[k];
+    return [title,ratio(m.over,m.n),format(m.p50),format(m.p95),format(m.peak)];
+  }));
+table('episodes',['EP','原文件','集合','帧数','示教张开帧','目标差超限帧','反馈差分超限段','反馈峰值 rad/s','峰值帧'],
+  data.episodes.map(x=>[x.ep,x.file,x.split==='validation'?'验证':'训练',x.frames,x.opens,x.gap,x.feedback,format(x.peak_feedback),x.peak_frame]));
+const episodes=data.episodes.filter(x=>x.split==='validation');
+el('episode').add(new Option('全部验证轨迹','all'));
+for (const item of episodes) el('episode').add(new Option('EP '+item.ep, String(item.ep)));
+function update() {
+  const run=data.runs[el('step').value];
+  const windows=run.windows;
+  const held=windows.filter(w=>w.truth===null);
+  const errors=held.filter(w=>w.pred!==null);
+  const rows=episodes.map(x=>{
+    const samples=held.filter(w=>w.ep===x.ep);
+    const falseOpens=errors.filter(w=>w.ep===x.ep);
+    return ['EP '+x.ep,x.file,samples.length,falseOpens.length,ratio(falseOpens.length,samples.length),
+      falseOpens.filter(w=>w.sustained).length,falseOpens.filter(w=>w.pred<10).length];
+  });
+  table('byEpisode',['轨迹','原文件','夹持窗口','提前张开','占比','持续张开','前 10 步张开'],rows);
+  el('summary').textContent='完整 50 步中有 '+errors.length+' / '+held.length+' 个窗口提前张开。其中 '+errors.filter(w=>w.pred>=40).length+' 个窗口首次越过阈值发生在最后 10 步。';
+  const id=el('episode').value;
+  const limit=Number(el('prefix').value);
+  const chosen=errors.filter(w=>(id==='all'||w.ep===Number(id))&&w.pred<limit).sort((a,b)=>a.pred-b.pred||a.start-b.start);
+  el('count').textContent='符合条件的窗口共 '+chosen.length+' 个，按预测张开的早晚排序。';
+  table('cases',['轨迹','窗口起点','首次张开步','预测对应帧','示教张开帧','预测最大值','持续 ≥5 步'],
+    chosen.map(w=>['EP '+w.ep,w.start,w.pred+1,w.start+w.pred,episodes.find(x=>x.ep===w.ep).opens,format(w.peak,1),w.sustained?'是':'否']));
+  const pending=windows.filter(w=>w.truth!==0);
+  const report=[5,10,15,25,50].map(n=>{
+    const hold=pending.filter(w=>w.truth===null||w.truth>=n);
+    const release=pending.filter(w=>w.truth!==null&&w.truth<n);
+    const wrong=hold.filter(w=>w.pred!==null&&w.pred<n).length;
+    const missed=release.filter(w=>w.pred===null||w.pred>=n).length;
+    return [n+' 步',ratio(wrong,hold.length),ratio(missed,release.length),ratio(release.length-missed,release.length)];
+  });
+  table('tradeoff',['观察范围','应夹持却张开','应张开却漏报','范围内均张开'],report);
+  el('source').textContent='PUT v1 · 数据版本 '+data.dataset+' · 归档验证文件 SHA256 '+run.sha256;
+}
+for (const id of ['step','prefix','episode']) el(id).addEventListener('change',update);
+update();
+</script>
+</html>

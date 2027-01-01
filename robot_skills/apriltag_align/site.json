@@ -1,0 +1,61 @@
+{
+  "camera": {
+    "url": "rtsp://192.168.1.88:8082/head",
+    "size": null,
+    "K": null,
+    "D": null,
+    "T_base_camera": null
+  },
+  "tag": {
+    "dictionary": "DICT_APRILTAG_36h11",
+    "id": null,
+    "edge_m": null
+  },
+  "control": {
+    "standoff_m": null,
+    "gain": null,
+    "limit": null,
+    "tolerance": null,
+    "stable_frames": null,
+    "max_seconds": null,
+    "max_steps": null,
+    "max_frame_age_s": null,
+    "min_period_s": null,
+    "max_rms_px": null,
+    "max_approach_m": null,
+    "max_normal_tilt_deg": null
+  },
+  "bridge": {
+    "url": "http://192.168.1.88:8091",
+    "timeout_s": null,
+    "deadman_s": null,
+    "wire_axes": null,
+    "jog_path": null,
+    "operations": {
+      "begin": {
+        "path": "/base/begin",
+        "method": null,
+        "body": null,
+        "ack": null
+      },
+      "velocity": {
+        "path": "/base/velocity",
+        "method": null,
+        "body": null,
+        "ack": null
+      },
+      "stop": {
+        "path": "/base/stop",
+        "method": null,
+        "body": null,
+        "ack": null
+      },
+      "estop": {
+        "path": "/estop",
+        "method": null,
+        "body": null,
+        "ack": null
+      }
+    }
+  }
+}

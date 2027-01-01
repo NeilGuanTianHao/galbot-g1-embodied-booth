@@ -1,0 +1,51 @@
+const {chromium}=require('playwright')
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const url='http://127.0.0.1:7860/'
+const dir='reports/evaluation/'
+fs.mkdirSync(dir,{recursive:true})
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ const p=await browser.newPage({viewport:{width:1536,height:980}})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(String(e)))
+ p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+':'+r.url())})
+ await p.route('**/api/v1/**',r=>r.request().method()==='GET'?r.continue():r.abort())
+ p.setDefaultTimeout(9000)
+ await p.goto(url+'#experiments')
+ await p.getByText('Action MAE',{exact:true}).waitFor()
+ const snap=async (name,loc)=>{if(loc)await loc.evaluate(el=>el.scrollIntoView({block:'start'}));await p.waitForTimeout(500);await p.screenshot({path:dir+name+'.png'})}
+ await snap('overview')
+ const cmp=p.locator('section.ev').nth(1)
+ assert((await cmp.innerText()).includes('NOT_EVALUATED'))
+ console.log((await cmp.innerText()).slice(0,550))
+ await snap('compare',cmp)
+ await snap('camera',cmp.locator('.grid'))
+ await cmp.locator('select').first().selectOption({index:1})
+ await cmp.locator('select').nth(1).selectOption({index:1})
+ await snap('gripper',cmp.locator('.grid'))
+ await snap('closed',cmp.getByText('闭环试验',{exact:true}))
+ await p.locator('.evform summary').click()
+ await p.locator('.evform select[name=environment]').selectOption('physical')
+ await snap('manual',p.locator('.evform'))
+ await p.locator('.evlist button').first().click()
+ await p.waitForTimeout(900)
+ await p.locator('.evlist button').first().click()
+ await p.waitForTimeout(1100)
+ await snap('gap',p.locator('.evflags').first().locator('..'))
+ await p.goto(url+'#monitor/24f97ef232b040cc89a8028af4fe1c02')
+ await p.locator('.ev canvas').waitFor()
+ await snap('monitor',p.locator('section.ev'))
+ for(const name of ['models','overview','datasets','center','experiments']){
+  await p.goto(url+'#'+name)
+  await p.waitForTimeout(700)
+  assert(await p.locator('main article section').count()>0,name)
+ }
+ await p.setViewportSize({width:390,height:844})
+ await snap('mobile')
+ console.log('mobile width',await p.evaluate(()=>document.documentElement.scrollWidth))
+ assert.deepEqual(errors,[])
+ console.log('PASS')
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd /opt/pi05-g1
+api=http://127.0.0.1:7860/api/v1
+units=(pi05-lab-worker.service pi05-lab-web.service)
+if [[ -f /etc/systemd/system/pi05-shadow.service ]];then units+=(pi05-observer.service pi05-shadow.service);fi
+idle(){
+  /data/pi05-g1/environments/web/bin/python -c 'import sqlite3,sys
+c=sqlite3.connect("file:/data/pi05-g1/database/lab.sqlite?mode=ro",uri=True)
+if c.execute("SELECT 1 FROM sqlite_master WHERE name=?",("runtime",)).fetchone() and c.execute("SELECT 1 FROM runtime WHERE json_extract(doc,?) IN (?,?,?,?,?) LIMIT 1",("$.status","queued","loading","connecting","running","stopping")).fetchone(): sys.exit("End the shadow session first.")
+if c.execute("SELECT COUNT(*) FROM tasks WHERE json_extract(doc,?) IN (?,?)",("$.status","running","queued")).fetchone()[0]: sys.exit("Active jobs. Request a normal stop and wait for checkpoints first.")'
+}
+case "$1" in
+ start) systemctl start "${units[@]}" ;;
+ stop|restart) idle; systemctl "$1" "${units[@]}" ;;
+ status) systemctl is-enabled "${units[@]}"; systemctl is-active "${units[@]}"; curl -fsS "$api/system" | python3 -m json.tool; df -h /data ;;
+ logs) journalctl -u pi05-lab-web -u pi05-lab-worker -u pi05-observer -u pi05-shadow -n 100 --no-pager ;;
+ resume) [[ "$2" =~ ^[a-z0-9]+$ && "$3" =~ ^[0-9]+$ && "$4" =~ ^[0-9]+$ ]]; curl --fail-with-body -sS -H "X-PI05: 1" -X POST "$api/jobs/$2/resume?step=$3&steps=$4"; echo ;;
+ run|halt) [[ "$2" =~ ^[a-z0-9]+$ ]]; action=start; if [[ "$1" == halt ]]; then action=stop; fi; curl --fail-with-body -sS -H 'X-PI05: 1' -X POST "$api/jobs/$2/$action"; echo ;;
+ audit) python3 scripts/audit.py ;;
+ *) echo 'lab {start|stop|restart|status|logs|audit|resume JOB STEP TARGET|run JOB|halt JOB}'; exit 1 ;;
+esac

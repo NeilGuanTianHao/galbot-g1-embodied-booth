@@ -1,0 +1,11 @@
+{
+  "GPU-d929de04-3abc-eb1a-2a61-70e0c83eb9a3": {
+    "pid": 1280884,
+    "start": 1797423903.87,
+    "role": "MiniCPM"
+  },
+  "GPU-65e7369e-84bb-dfb5-aabb-82f72feb790e": {
+    "pid": 1161523,
+    "start": 1797391674.8
+  }
+}

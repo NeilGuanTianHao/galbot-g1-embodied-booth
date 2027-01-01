@@ -1,0 +1,28 @@
+[Unit]
+Description=PI0.5 LAB data1219 offline MCAP review import
+RequiresMountsFor=/data/pi05-g1 /data2/pi05-g1/data-studio
+ConditionPathIsMountPoint=/data
+ConditionPathIsMountPoint=/data2
+ConditionPathIsDirectory=/data/pi05-g1/datasets/data1219
+After=pi05-lab-worker.service
+
+[Service]
+Type=oneshot
+User=pi05
+Group=pi05
+WorkingDirectory=/opt/pi05-g1
+ExecStart=/bin/bash -ec 'source scripts/env.sh; export JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$D/environments/mcap-read:$PYTHONPATH"; exec "$T" scripts/sync_recordings.py'
+UMask=0027
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+InaccessiblePaths=-/data/ebp -/var/lib/ebp
+ReadWritePaths=/data/pi05-g1/database /data/pi05-g1/datasets/raw/data1219 /data2/pi05-g1/data-studio/mcap-review
+MemoryMax=14G
+CPUQuota=900%
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2h

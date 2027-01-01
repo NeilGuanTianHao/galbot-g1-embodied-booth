@@ -1,0 +1,17 @@
+{
+  "name": "Fixture only lora 2",
+  "dataset": "fixture1",
+  "mode": "lora",
+  "batch": 2,
+  "gpus": [
+    0,
+    1
+  ],
+  "fsdp": 2,
+  "lr": 2.5e-05,
+  "steps": 3,
+  "warmup": 1000,
+  "save": 2,
+  "validation": 2,
+  "seed": 42
+}

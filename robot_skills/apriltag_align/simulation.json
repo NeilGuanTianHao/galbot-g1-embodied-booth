@@ -1,0 +1,90 @@
+{
+  "simulation_only": true,
+  "camera": {
+    "size": [
+      640,
+      480
+    ],
+    "K": [
+      [
+        510,
+        0,
+        320
+      ],
+      [
+        0,
+        510,
+        240
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "D": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "T_base_camera": [
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "tag": {
+    "id": 3,
+    "edge_m": 0.18,
+    "dictionary": "DICT_APRILTAG_36h11"
+  },
+  "control": {
+    "standoff_m": 0.85,
+    "gain": [
+      1,
+      1,
+      0.8
+    ],
+    "limit": [
+      0.18,
+      0.1,
+      0.12
+    ],
+    "tolerance": [
+      0.012,
+      0.025,
+      0.05
+    ],
+    "stable_frames": 4,
+    "max_seconds": 25,
+    "max_steps": 250,
+    "max_frame_age_s": 0.5,
+    "min_period_s": 0.1,
+    "max_rms_px": 2,
+    "max_approach_m": 1,
+    "max_normal_tilt_deg": 20
+  }
+}

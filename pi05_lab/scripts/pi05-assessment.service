@@ -1,0 +1,23 @@
+[Unit]
+Description=PI0.5 offline evaluation queue
+After=pi05-lab-web.service
+RequiresMountsFor=/data/pi05-g1
+[Service]
+User=pi05
+Group=pi05
+WorkingDirectory=/opt/pi05-g1
+ExecStart=/bin/bash -c 'source /opt/pi05-g1/scripts/env.sh && exec "$W" -m backend.eval_worker'
+Restart=on-failure
+RestartSec=5
+Nice=12
+IOSchedulingClass=idle
+UMask=0027
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ReadWritePaths=/data/pi05-g1/assessments /data/pi05-g1/database /data/pi05-g1/tmp /data/pi05-g1/cache
+IPAddressDeny=any
+IPAddressAllow=localhost
+[Install]
+WantedBy=multi-user.target
