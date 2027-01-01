@@ -85,6 +85,20 @@
 
 ![DM0.5 LAB 训练与评估平台](docs/screenshots/dm05_lab.jpg)
 
+### 4.4 实机演示视频
+
+#### 演示视频 1：实机全流程演示（一）
+
+https://github.com/user-attachments/assets/744ba019-e3b7-413f-a20b-9cc5ab797b60
+
+#### 演示视频 2：实机全流程演示（二）
+
+https://github.com/user-attachments/assets/247ad314-19e1-4d8b-a27d-64096e6d7065
+
+#### 演示视频 3：实机全流程演示（三）
+
+https://github.com/user-attachments/assets/7b6424fe-3331-475e-8597-559a958d143c
+
 ---
 
 ## 5. 关键技术攻关与典型工程问题复盘（STAR）

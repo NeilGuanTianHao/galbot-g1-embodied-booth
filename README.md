@@ -13,7 +13,25 @@
 
 ---
 
-## 二、系统总体架构
+## 二、实机演示视频
+
+> 以下为 Galbot G1 在展台现场的实机运行录像（点击即可在 GitHub 页面直接播放）：
+
+### 演示视频 1：实机全流程演示（一）
+
+https://github.com/user-attachments/assets/744ba019-e3b7-413f-a20b-9cc5ab797b60
+
+### 演示视频 2：实机全流程演示（二）
+
+https://github.com/user-attachments/assets/247ad314-19e1-4d8b-a27d-64096e6d7065
+
+### 演示视频 3：实机全流程演示（三）
+
+https://github.com/user-attachments/assets/7b6424fe-3331-475e-8597-559a958d143c
+
+---
+
+## 三、系统总体架构
 
 ```mermaid
 flowchart LR
@@ -48,7 +66,7 @@ flowchart LR
 
 ---
 
-## 三、三大核心操作与展示页面
+## 四、三大核心操作与展示页面
 
 ### 1. G1 操作台（`/operator`）
 - **三路高清实时视觉**：头部、左腕、右腕三路视频经 `/ws/v1/g1video` 中继，局域网多屏免隧道同步观看。
@@ -76,7 +94,7 @@ flowchart LR
 
 ---
 
-## 四、仓库目录结构
+## 五、仓库目录结构
 
 ```text
 galbot-g1-embodied-booth/
@@ -96,7 +114,7 @@ galbot-g1-embodied-booth/
 
 ---
 
-## 五、快速部署
+## 六、快速部署
 
 ### 方式 A：Ubuntu GPU 服务器集中部署（推荐，局域网浏览器免安装直连）
 ```bash
@@ -127,7 +145,7 @@ copy config\g1_env.cmd.example config\g1_env.cmd
 
 ---
 
-## 六、项目开发团队
+## 七、项目开发团队
 
 | 姓名 | 院校与专业 | 年级 | 核心职责与贡献 |
 | :--- | :--- | :--- | :--- |
