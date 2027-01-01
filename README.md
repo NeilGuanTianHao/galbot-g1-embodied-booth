@@ -70,6 +70,8 @@ flowchart LR
 - **数据与训练闭环**：只读同步 PI0.5 数据台（`:7860`）发布的 30Hz 三视角轨迹，支持人工评分、单卡 LoRA / MultiFlow / 价值优势加权采样、GPU 0/1 占卡预检与断点续训。
 - **策略推理与真机验证**：配套策略推理容器管理（`:7891`）与 30Hz 真机闭环抓取启动器，支持多 Checkpoint 切换与零运动 Dry-Run 验证。
 
+![DM0.5 LAB 训练与评估平台](docs/screenshots/dm05_lab.jpg)
+
 > 完整图文使用说明见 [`docs/`](docs/) 目录。
 
 ---

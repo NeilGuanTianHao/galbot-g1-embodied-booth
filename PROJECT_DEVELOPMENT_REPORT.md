@@ -83,6 +83,8 @@
   - **高效微调与资源守护**：支持 DM05 / MEM 基础模型、LoRA / Full 模式、MultiFlow、均匀抽样 / 折扣回报 / 价值优势加权采样；每 4 秒轮询 GPU 与 π0.5 任务状态防止显存冲突；支持完整快照断点续训与轻量化 `.tar` 导出。
   - **真机策略验证闭环**：提供 `start_dm05_policy.sh`（`:7891`）与 `run_dm05_grasp.sh` / `dm05_grasp_exec.py`（30Hz 平滑控制 + 夹爪防抖 + 限速限时保护 + Dry-Run 只读验算）。
 
+![DM0.5 LAB 训练与评估平台](docs/screenshots/dm05_lab.jpg)
+
 ---
 
 ## 5. 关键技术攻关与典型工程问题复盘（STAR）
