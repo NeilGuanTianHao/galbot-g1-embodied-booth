@@ -33,6 +33,14 @@ https://github.com/user-attachments/assets/7b6424fe-3331-475e-8597-559a958d143c
 
 https://github.com/user-attachments/assets/e02b1176-f97d-4210-940f-951a6910bff7
 
+### 演示视频 5：交互演示视频
+
+https://github.com/user-attachments/assets/17f29378-8835-454c-bae2-7e50c600c4a2
+
+### 演示视频 6：单只玩偶交付演示（蓝色小牛）
+
+https://github.com/user-attachments/assets/df1a0271-8807-4283-996b-8087685f5565
+
 ---
 
 ## 三、系统总体架构
