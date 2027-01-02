@@ -110,6 +110,10 @@ https://github.com/user-attachments/assets/247ad314-19e1-4d8b-a27d-64096e6d7065
 
 https://github.com/user-attachments/assets/7b6424fe-3331-475e-8597-559a958d143c
 
+#### 演示视频 4：客户展示界面全流程录制
+
+https://github.com/user-attachments/assets/e02b1176-f97d-4210-940f-951a6910bff7
+
 ---
 
 ## 5. 关键技术攻关与典型工程问题复盘（STAR）
